@@ -58,7 +58,7 @@ export default function HeroCollaborationPreview() {
       </div>
       <footer>
         <button type="button" onClick={runFlow}>Run edit flow</button>
-        <a href="/work/real-time-collaborative-workspace">Open project <span aria-hidden="true">↗</span></a>
+        <a href="/work/real-time-collaborative-workspace">Open project</a>
       </footer>
       <p className="sr-only" aria-live="polite">
         {step < 0 ? "Edit flow ready" : `Edit flow reached ${stages[step]}`}

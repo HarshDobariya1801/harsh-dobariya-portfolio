@@ -28,7 +28,7 @@ export default function SiteHeader({ current }: { current?: string }) {
           ))}
         </nav>
         <div className="header-utilities">
-          <a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume <span aria-hidden="true">↗</span></a>
+          <a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume</a>
         </div>
         <details className="mobile-nav" data-mobile-nav>
           <summary>Menu</summary>

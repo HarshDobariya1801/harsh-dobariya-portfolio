@@ -51,19 +51,19 @@ function EvidenceStrip() {
           <span>01 / Production</span>
           <strong>Billing workflow migration</strong>
           <p>Transactional updates for related invoice records in a React, Node.js, and MySQL system.</p>
-          <i>View experience ↓</i>
+          <i>View experience</i>
         </a>
         <a href="/work/real-time-collaborative-workspace">
           <span>02 / Project</span>
           <strong>Real-time collaboration</strong>
           <p>Two editable browser sessions connected through WebSockets, Redis Pub/Sub, and PostgreSQL.</p>
-          <i>Open project ↗</i>
+          <i>Open project</i>
         </a>
         <a href="/work/concurrent-cpp-key-value-store">
           <span>03 / Project</span>
           <strong>Concurrent C++ store</strong>
           <p>TCP command handling with bounded workers, TTL, LRU, and append-only recovery.</p>
-          <i>Open project ↗</i>
+          <i>Open project</i>
         </a>
       </div>
     </section>
@@ -134,7 +134,7 @@ function ProjectsSection() {
             <div className="project-card-copy">
               <p>Project / {project.number}</p><h3>{project.title}</h3><p>{project.description}</p>
               <ul aria-label={`${project.title} technologies`}>{project.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
-              <a href={`/work/${project.slug}`}>Read the project <span aria-hidden="true">↗</span></a>
+              <a href={`/work/${project.slug}`}>Read the project</a>
             </div>
             <div className="project-card-visual">
               <div className="visual-caption"><span>Architecture illustration</span><small>{project.subtitle}</small></div>
@@ -180,7 +180,7 @@ function AboutSection() {
         <div className="about-grid">
           <div className="about-statement" data-reveal>
             <p>I am a software engineer based in Seattle. My work spans APIs, relational data, real-time systems, and accessible product interfaces.</p>
-            <p>Outside engineering, I write in English and Hindi. <a href="/poems">Read the poetry collection ↗</a></p>
+            <p>Outside engineering, I write in English and Hindi. <a href="/poems">Read the poetry collection</a></p>
           </div>
           <div className="tool-index" data-reveal><p>Working set</p><dl>{toolGroups.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.tools.join(" / ")}</dd></div>)}</dl></div>
         </div>
@@ -188,7 +188,7 @@ function AboutSection() {
           <p>Available for software engineering opportunities</p><h3>Let&apos;s build something dependable.</h3>
           <div className="email-row"><a href={`mailto:${profile.email}`}>{profile.email}</a><CopyEmail email={profile.email} /></div>
           <nav aria-label="Contact links">
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a><a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume ↗</a><a href="#top">Back to top ↑</a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub</a><a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume</a><a href="#top">Back to top</a>
           </nav>
         </div>
       </div>
@@ -204,12 +204,12 @@ export default function Home() {
         <section className="hero section-shell" id="intro" data-nav-section aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="hero-eyebrow" data-reveal>Software engineer / Seattle, Washington</p>
-            <h1 id="hero-title" data-reveal>Software engineer focused on <em>backend systems</em> and reliable data flows.</h1>
+            <h1 id="hero-title" data-reveal>I build reliable <em>backend systems</em>.</h1>
             <p className="hero-support" data-reveal>I&apos;ve modernized a production billing workflow and built a real-time collaboration app and a concurrent C++ key-value store.</p>
-            <div className="hero-actions" data-reveal><a className="primary-action" href="#work">View work <span aria-hidden="true">↓</span></a><a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume <span aria-hidden="true">↗</span></a></div>
-            <p className="hero-status" data-reveal><i /> Available for software engineering roles. Open to relocate for the right opportunity.</p>
+            <div className="hero-actions" data-reveal><a className="primary-action" href="#work">View work</a><a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume</a></div>
           </div>
           <HeroCollaborationPreview />
+          <p className="hero-status" data-reveal><i /> Available for software engineering roles. Open to relocate for the right opportunity.</p>
         </section>
         <EvidenceStrip /><ExperienceSection /><ProjectsSection /><EducationSection /><AboutSection />
       </div>
