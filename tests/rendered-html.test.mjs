@@ -19,7 +19,7 @@ test("server-renders the evidence-led portfolio in the requested order", async (
   const html = await response.text();
 
   assert.match(html, /<title>Harsh Dobariya \| Software Engineer<\/title>/i);
-  assert.match(html, /Software engineer focused on/);
+  assert.match(html, /I build reliable/);
   assert.match(html, /backend systems/);
   assert.match(html, /I(?:'|&apos;)ve modernized a production billing workflow/i);
   assert.match(html, /Real-Time Collaborative Workspace/);

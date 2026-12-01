@@ -2,7 +2,10 @@
 .poem-reading-page {
   --devanagari: "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Mangal", serif;
   min-height: 100vh;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: url("/paper-grain.png");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
 
 .poems-site-header {
@@ -110,7 +113,9 @@
 }
 
 .poems-contents {
-  padding-block: clamp(5.5rem, 10vw, 9rem);
+  margin-top: clamp(4rem, 7vw, 6rem);
+  padding: clamp(4rem, 6vw, 6rem) clamp(1.5rem, 4vw, 4rem) clamp(5rem, 8vw, 7rem);
+  background: #f8f0e3;
 }
 
 .poems-contents > header {
@@ -193,7 +198,7 @@
 }
 
 .poem-reading {
-  width: min(50rem, calc(100% - clamp(3rem, 12vw, 12rem)));
+  width: min(46rem, calc(100% - clamp(3rem, 12vw, 12rem)));
   margin-inline: auto;
   padding-block: clamp(5rem, 9vw, 8.5rem) clamp(6rem, 12vw, 11rem);
 }
@@ -246,7 +251,7 @@
 }
 
 .poem-text {
-  max-width: 46rem;
+  max-width: 44rem;
   padding-block: clamp(3.5rem, 7vw, 6rem);
   color: var(--text);
   font-family: var(--serif);
@@ -261,7 +266,7 @@
 }
 
 .poem-stanza {
-  margin: 0 0 1.75em;
+  margin: 0 0 2.05em;
 }
 
 .poem-stanza:last-child { margin-bottom: 0; }
@@ -364,7 +369,7 @@
     object-position: 72% center;
   }
 
-  .poems-contents { padding-block: 5rem 6rem; }
+  .poems-contents { width: 100%; margin-top: 3.5rem; padding: 4rem 1rem 5rem; }
   .poems-contents h2 { font-size: clamp(3.1rem, 15vw, 4.6rem); }
   .poems-contents ol { margin-top: 3.25rem; }
 

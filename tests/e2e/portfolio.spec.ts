@@ -35,7 +35,7 @@ test("home and direct project routes load without runtime failures or overflow",
 
 test("the evidence-led homepage preserves content and order", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.getByRole("heading", { name: /Software engineer focused on/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /I build reliable backend systems/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Three records of the work." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Making invoice updates reliable during a billing migration." })).toBeVisible();
   await expect(page.getByText("15%", { exact: true })).toBeVisible();
@@ -53,6 +53,22 @@ test("hero architecture preview responds to its control", async ({ page }) => {
   await preview.getByRole("button", { name: "Run edit flow" }).click();
   await expect(preview.locator(".hero-sync-flow span").last()).toHaveClass(/is-active/);
   await expect(preview.locator("[aria-live='polite']")).toContainText("Client B");
+});
+
+test("desktop hero keeps both actions and the full demo in the opening viewport", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "The laptop composition is desktop-specific.");
+  await page.goto("/", { waitUntil: "networkidle" });
+  const selectors = [
+    page.getByRole("link", { name: "View work" }),
+    page.getByRole("link", { name: "Resume", exact: true }).first(),
+    page.locator(".hero-preview"),
+  ];
+  for (const element of selectors) {
+    await expect(element).toBeInViewport();
+    const bounds = await element.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeLessThanOrEqual(900);
+  }
 });
 
 test("experience details are keyboard accessible and content remains specific", async ({ page }) => {

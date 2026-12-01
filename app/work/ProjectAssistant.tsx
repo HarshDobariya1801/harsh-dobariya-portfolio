@@ -86,7 +86,7 @@ export default function ProjectAssistant() {
         </div>
         <div className="assistant-answer" aria-live="polite">
           <span>Reviewed answer</span><h3>{active.question}</h3><p>{active.answer}</p><small>Source: {active.source}</small>
-          <button type="button" onClick={runWalkthrough}>{active.action} <span aria-hidden="true">→</span></button>
+          <button type="button" onClick={runWalkthrough}>{active.action}</button>
         </div>
       </div>
       <div className="assistant-visual">
