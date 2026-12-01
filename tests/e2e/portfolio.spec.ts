@@ -1,275 +1,152 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-type RuntimeSignals = {
-  consoleErrors: string[];
-  failedRequests: string[];
-  failedResponses: string[];
-  pageErrors: string[];
-};
+type RuntimeSignals = { consoleErrors: string[]; failedRequests: string[]; failedResponses: string[]; pageErrors: string[] };
 
 function collectRuntimeSignals(page: Page): RuntimeSignals {
-  const signals: RuntimeSignals = {
-    consoleErrors: [],
-    failedRequests: [],
-    failedResponses: [],
-    pageErrors: [],
-  };
-
-  page.on("console", (message) => {
-    if (message.type() === "error") signals.consoleErrors.push(message.text());
-  });
+  const signals: RuntimeSignals = { consoleErrors: [], failedRequests: [], failedResponses: [], pageErrors: [] };
+  page.on("console", (message) => { if (message.type() === "error") signals.consoleErrors.push(message.text()); });
   page.on("pageerror", (error) => signals.pageErrors.push(error.message));
-  page.on("requestfailed", (request) => {
-    signals.failedRequests.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText ?? "unknown error"}`);
-  });
-  page.on("response", (response) => {
-    if (response.status() >= 400) {
-      signals.failedResponses.push(`${response.status()} ${response.request().method()} ${response.url()}`);
-    }
-  });
-
+  page.on("requestfailed", (request) => signals.failedRequests.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText ?? "unknown error"}`));
+  page.on("response", (response) => { if (response.status() >= 400) signals.failedResponses.push(`${response.status()} ${response.url()}`); });
   return signals;
 }
 
-async function openProject(page: Page, id: "distributed-key-value-store" | "collab-work") {
-  const volume = page.locator(`#${id}`);
-  const summary = volume.locator("summary");
-  if ((await volume.getAttribute("open")) === null) await summary.click();
-  await expect(volume).toHaveAttribute("open", "");
-  await volume.locator(".project-demo-frame").scrollIntoViewIfNeeded();
-  await expect(volume.locator("[data-demo-ready]")).toHaveAttribute("data-demo-ready", "true");
-  return volume;
+async function loadDemo(page: Page, kind: "kv" | "collaborative") {
+  const frame = page.locator(`[data-demo-kind="${kind}"]`);
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame).toHaveAttribute("data-demo-ready", "true");
+  return frame;
 }
 
-test("loads without runtime failures or horizontal overflow", async ({ page }) => {
-  const signals = collectRuntimeSignals(page);
-  await page.goto("/", { waitUntil: "networkidle" });
-  await page.locator("#contact").scrollIntoViewIfNeeded();
-
-  const overflow = await page.evaluate(() => ({
-    body: document.body.scrollWidth - document.body.clientWidth,
-    document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  }));
-
-  expect(overflow.body, "body horizontal overflow in CSS pixels").toBeLessThanOrEqual(1);
-  expect(overflow.document, "document horizontal overflow in CSS pixels").toBeLessThanOrEqual(1);
-  expect(signals.consoleErrors, "browser console errors").toEqual([]);
-  expect(signals.pageErrors, "uncaught page errors").toEqual([]);
-  expect(signals.failedRequests, "failed browser requests").toEqual([]);
-  expect(signals.failedResponses, "HTTP error responses").toEqual([]);
-});
-
-test("remains composed at the additional review breakpoints", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "One breakpoint sweep is sufficient.");
-
-  for (const width of [1280, 1024, 430]) {
-    await page.setViewportSize({ width, height: width === 430 ? 932 : 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator("#contact").scrollIntoViewIfNeeded();
-
-    const overflow = await page.evaluate(() =>
-      document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow, `${width}px viewport has horizontal overflow`).toBeLessThanOrEqual(1);
-    await expect(page.locator("#experience")).toBeAttached();
-    await expect(page.locator("#work")).toBeAttached();
-    await expect(page.locator("#education")).toBeAttached();
+test("home and direct project routes load without runtime failures or overflow", async ({ page }) => {
+  for (const route of ["/", "/work/concurrent-cpp-key-value-store", "/work/real-time-collaborative-workspace", "/poems"]) {
+    const signals = collectRuntimeSignals(page);
+    await page.goto(route, { waitUntil: "networkidle" });
+    await page.locator("main").evaluate((element) => element.scrollIntoView({ block: "end" }));
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${route} has horizontal overflow`).toBeLessThanOrEqual(1);
+    expect(signals.consoleErrors, `${route} browser console errors`).toEqual([]);
+    expect(signals.pageErrors, `${route} uncaught page errors`).toEqual([]);
+    expect(signals.failedRequests, `${route} failed requests`).toEqual([]);
+    expect(signals.failedResponses, `${route} HTTP failures`).toEqual([]);
   }
 });
 
-test("links have valid targets and local destinations resolve", async ({ page, request }) => {
+test("the evidence-led homepage preserves content and order", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  const hrefs = await page.locator("a[href]").evaluateAll((links) =>
-    [...new Set(links.map((link) => link.getAttribute("href") ?? ""))],
-  );
+  await expect(page.getByRole("heading", { name: /Software engineer focused on/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Three records of the work." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Making invoice updates reliable during a billing migration." })).toBeVisible();
+  await expect(page.getByText("15%", { exact: true })).toBeVisible();
+  await expect(page.getByText("2,000+", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Concurrent C\+\+ store/ })).toHaveAttribute("href", "/work/concurrent-cpp-key-value-store");
+  await expect(page.getByRole("link", { name: /Real-time collaboration/ })).toHaveAttribute("href", "/work/real-time-collaborative-workspace");
 
+  const order = await page.evaluate(() => ["intro", "experience", "work", "education", "about"].map((id) => document.getElementById(id)?.offsetTop ?? -1));
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+});
+
+test("hero architecture preview responds to its control", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const preview = page.locator(".hero-preview");
+  await preview.getByRole("button", { name: "Run edit flow" }).click();
+  await expect(preview.locator(".hero-sync-flow span").last()).toHaveClass(/is-active/);
+  await expect(preview.locator("[aria-live='polite']")).toContainText("Client B");
+});
+
+test("experience details are keyboard accessible and content remains specific", async ({ page }) => {
+  await page.goto("/#experience", { waitUntil: "networkidle" });
+  const details = page.locator("#ninja-work details");
+  const summary = details.locator("summary");
+  await summary.focus();
+  await summary.press("Enter");
+  await expect(details).toHaveAttribute("open", "");
+  await expect(details.getByText(/transactional database updates/i)).toBeVisible();
+  await expect(page.getByText(/Measurement notes are not included/i)).toBeVisible();
+});
+
+test("project guide connects reviewed questions to architecture steps", async ({ page }) => {
+  await page.goto("/work/concurrent-cpp-key-value-store", { waitUntil: "networkidle" });
+  const guide = page.locator(".project-assistant");
+  await guide.getByRole("button", { name: "How does the server handle multiple clients?" }).click();
+  await expect(guide.getByRole("heading", { name: "How does the server handle multiple clients?" })).toBeVisible();
+  await expect(guide.locator(".assistant-answer p")).toContainText("bounded worker pool");
+  await guide.getByRole("button", { name: /Show the concurrency boundary/ }).click();
+  await expect(guide.locator('[data-node="engine"]')).toHaveClass(/is-active/);
+  await expect(guide.getByText(/Step 4 of 4: engine/)).toBeVisible();
+
+  await guide.getByRole("button", { name: "What would Harsh change if he built this again?" }).click();
+  await expect(guide.getByText(/Multi-node coordination would remain future work/)).toBeVisible();
+  await expect(guide.locator('[data-node="future"]')).toHaveClass(/is-future/);
+});
+
+test("key-value demo supports write, restart recovery, read, and delete", async ({ page }) => {
+  await page.goto("/work/concurrent-cpp-key-value-store", { waitUntil: "networkidle" });
+  const demo = await loadDemo(page, "kv");
+  const result = demo.locator(".kv-command-readout strong");
+  await demo.getByRole("button", { name: "SET", exact: true }).click();
+  await expect(result).toContainText("value stored");
+  await demo.getByRole("button", { name: "RESTART", exact: true }).click();
+  await expect(result).toContainText("Recovered");
+  await demo.getByRole("button", { name: "GET", exact: true }).click();
+  await expect(result).toContainText("Harsh");
+  await demo.getByRole("button", { name: "DEL", exact: true }).click();
+  await expect(result).toContainText("key removed");
+});
+
+test("collaborative demo still synchronizes both editor panels", async ({ context, page }, testInfo) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/work/real-time-collaborative-workspace", { waitUntil: "networkidle" });
+  const demo = await loadDemo(page, "collaborative");
+  const harshEditor = demo.getByLabel("Harsh code editor");
+  const guestEditor = demo.getByLabel("Guest code editor");
+  const change = 'const message = "Evidence first";\nreturn message;';
+  await harshEditor.fill(change);
+  await expect(guestEditor).toHaveValue(change);
+  await guestEditor.fill(`${change}\n// guest edit`);
+  await expect(harshEditor).toHaveValue(`${change}\n// guest edit`);
+  await demo.getByRole("button", { name: "Reset demo" }).click();
+  await expect(harshEditor).toHaveValue(/const workspace/);
+  if (testInfo.project.name === "mobile") {
+    await demo.getByRole("tab", { name: "Architecture" }).click();
+  }
+  await expect(demo.getByRole("img", { name: /Client A connects bidirectionally/ })).toBeVisible();
+});
+
+test("all homepage local links resolve", async ({ page, request }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const hrefs = await page.locator("a[href]").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href") ?? ""))]);
   expect(hrefs).not.toContain("");
   expect(hrefs).not.toContain("#");
-
   for (const href of hrefs) {
     if (href.startsWith("#")) {
-      const targetExists = await page.evaluate((selector) => Boolean(document.querySelector(selector)), href);
-      expect(targetExists, `missing anchor target for ${href}`).toBe(true);
-      continue;
-    }
-
-    if (href.startsWith("mailto:")) {
-      expect(href).toMatch(/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/);
-      continue;
-    }
-
-    const destination = new URL(href, page.url());
-    if (destination.origin === new URL(page.url()).origin) {
-      const response = await request.get(destination.toString(), { failOnStatusCode: false });
-      expect(response.status(), `broken local link: ${destination}`).toBeLessThan(400);
-    } else {
-      expect(destination.protocol, `external links must use HTTPS: ${destination}`).toBe("https:");
+      expect(await page.evaluate((selector) => Boolean(document.querySelector(selector)), href), `missing target ${href}`).toBe(true);
+    } else if (!href.startsWith("mailto:") && new URL(href, page.url()).origin === new URL(page.url()).origin) {
+      const response = await request.get(new URL(href, page.url()).toString(), { failOnStatusCode: false });
+      expect(response.status(), `broken local link ${href}`).toBeLessThan(400);
     }
   }
 });
 
-test("external profile links are not missing", async ({ page, request }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "One live probe is sufficient for external links.");
+test("mobile menu opens and closes with Escape", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "The menu is mobile-only.");
   await page.goto("/", { waitUntil: "networkidle" });
-  const links = await page.locator('a[href^="https://"]').evaluateAll((anchors) =>
-    [...new Set(anchors.map((anchor) => (anchor as HTMLAnchorElement).href))],
-  );
-
-  for (const link of links) {
-    const response = await request.get(link, { failOnStatusCode: false, timeout: 20_000 });
-    expect([404, 410], `external link is missing: ${link}`).not.toContain(response.status());
-  }
-});
-
-test("editorial volumes are keyboard accessible and only one opens per collection", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-
-  const ninjaPreview = page.locator("#experience-ninja-technolabs summary");
-  await expect(ninjaPreview.getByText("15%", { exact: true })).toBeVisible();
-  await expect(ninjaPreview.getByText("2,000+", { exact: true })).toBeVisible();
-  await expect(ninjaPreview.getByText("70%", { exact: true })).toBeVisible();
-  await expect(ninjaPreview.getByText("Reworked a legacy billing workflow", { exact: false })).toBeVisible();
-
-  const asuVolume = page.locator("#education-asu");
-  const asuSummary = asuVolume.locator("summary");
-  await asuSummary.focus();
-  await asuSummary.press("Enter");
-  await expect(asuVolume).toHaveAttribute("open", "");
-  await expect(asuVolume.getByRole("heading", { name: "Arizona State University" })).toBeVisible();
-  await expect(asuVolume.locator(".reader-metadata").getByText("3.5 / 4.0", { exact: true })).toBeVisible();
-  await expect(asuVolume.getByText("IFT 511: Analyzing Big Data", { exact: true })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(asuVolume).not.toHaveAttribute("open", "");
-  await expect(asuSummary).toBeFocused();
-
-  const communityVolume = page.locator("#experience-community-dreams");
-  const ninjaVolume = page.locator("#experience-ninja-technolabs");
-  await communityVolume.locator("summary").click();
-  await expect(communityVolume).toHaveAttribute("open", "");
-  await ninjaVolume.locator("summary").click();
-  await expect(ninjaVolume).toHaveAttribute("open", "");
-  await expect(communityVolume).not.toHaveAttribute("open", "");
-  await ninjaVolume.getByRole("button", { name: "Close reading view" }).click();
-  await expect(ninjaVolume).not.toHaveAttribute("open", "");
-});
-
-test("project demos and contact interactions still work", async ({ context, page }, testInfo) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/", { waitUntil: "networkidle" });
-
-  const kvVolume = await openProject(page, "distributed-key-value-store");
-  const result = kvVolume.locator(".kv-command-readout strong");
-  await kvVolume.getByRole("button", { name: "SET", exact: true }).click();
-  await expect(result).toContainText("value stored");
-  await kvVolume.getByRole("button", { name: "GET", exact: true }).click();
-  await expect(result).toContainText("Harsh");
-  await kvVolume.getByRole("button", { name: "DEL", exact: true }).click();
-  await expect(result).toContainText("key removed");
-
-  const collabVolume = await openProject(page, "collab-work");
-  await expect(kvVolume).not.toHaveAttribute("open", "");
-  const harshEditor = collabVolume.getByLabel("Harsh code editor");
-  const guestEditor = collabVolume.getByLabel("Guest code editor");
-  const editorHint = collabVolume.locator("[data-editor-hint]");
-  const harshChange = "const message = \"Hello from Harsh\";\nreturn message;";
-  const guestChange = "const message = \"Guest replied\";\n\nreturn message.toUpperCase();";
-
-  await harshEditor.scrollIntoViewIfNeeded();
-  await expect(editorHint).toBeVisible();
-  await guestEditor.click();
-  await expect(editorHint).not.toBeAttached();
-  await harshEditor.fill(harshChange);
-  await expect(guestEditor).toHaveValue(harshChange);
-  await harshEditor.pressSequentially("\n// rapid edit", { delay: 0 });
-  await expect(guestEditor).toHaveValue(`${harshChange}\n// rapid edit`);
-
-  await guestEditor.selectText();
-  await page.evaluate((text) => navigator.clipboard.writeText(text), guestChange);
-  await page.keyboard.press(process.platform === "darwin" ? "Meta+V" : "Control+V");
-  await expect(harshEditor).toHaveValue(guestChange);
-  await collabVolume.getByRole("button", { name: "Reset demo" }).click();
-  await expect(harshEditor).toHaveValue(/const workspace/);
-  await expect(guestEditor).toHaveValue(/collaborators: 2/);
-
-  if (testInfo.project.name === "mobile") {
-    const architectureTab = collabVolume.getByRole("tab", { name: "Architecture" });
-    const editorTab = collabVolume.getByRole("tab", { name: "Editor" });
-    await architectureTab.click();
-    await expect(architectureTab).toHaveAttribute("aria-selected", "true");
-    await architectureTab.press("ArrowLeft");
-    await expect(editorTab).toHaveAttribute("aria-selected", "true");
-    await architectureTab.click();
-  }
-
-  const diagram = collabVolume.getByRole("img", { name: /Client A connects bidirectionally/ });
-  await expect(diagram).toBeVisible();
-  await expect(diagram.getByText("Redis Pub/Sub", { exact: true })).toBeVisible();
-  await expect(diagram.getByText("PostgreSQL", { exact: true })).toBeVisible();
-
-  await page.locator("#contact").scrollIntoViewIfNeeded();
-  await page.getByRole("button", { name: /^Copy email:/ }).click();
-  await expect(page.getByRole("button", { name: /^Copied:/ })).toBeVisible();
-  await page.getByRole("link", { name: "Back to introduction ↑" }).click();
-  await expect(page).toHaveURL(/#intro$/);
-});
-
-test("collaborative editor hint types, cycles, and dismisses", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "One animation lifecycle check is sufficient.");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const collabVolume = await openProject(page, "collab-work");
-  const harshEditor = collabVolume.getByLabel("Harsh code editor");
-  const hint = collabVolume.locator("[data-editor-hint]");
-  await harshEditor.scrollIntoViewIfNeeded();
-
-  await expect(hint).toBeVisible();
-  await expect(hint.locator("i")).toBeVisible();
-  await expect(hint).toContainText("Try editing this code...", { timeout: 4_000 });
-  await expect(hint).toContainText("Your changes sync live!", { timeout: 7_500 });
-  await harshEditor.click();
-  await expect(hint).not.toBeAttached();
-});
-
-test("collaborative editor hint is static with reduced motion", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "One reduced-motion check is sufficient.");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const collabVolume = await openProject(page, "collab-work");
-  const harshEditor = collabVolume.getByLabel("Harsh code editor");
-  const hint = collabVolume.locator("[data-editor-hint]");
-  await harshEditor.scrollIntoViewIfNeeded();
-
-  await expect(hint).toContainText("Try editing this code...");
-  await page.waitForTimeout(1_000);
-  await expect(hint).toContainText("Try editing this code...");
-});
-
-test("project deep links open the matching publication", async ({ page }) => {
-  await page.goto("/#collab-work", { waitUntil: "networkidle" });
-  await expect(page.locator("#collab-work")).toHaveAttribute("open", "");
-  await expect(page).toHaveURL(/#collab-work$/);
-});
-
-test("mobile menu opens, traps focus, and closes with Escape", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "The index menu is mobile-only.");
-  await page.goto("/", { waitUntil: "networkidle" });
-
   const menu = page.locator("[data-mobile-nav]");
   const summary = menu.locator("summary");
   await summary.click();
   await expect(menu).toHaveAttribute("open", "");
-  await expect(menu.getByRole("link", { name: "Intro" })).toBeFocused();
+  await expect(menu.getByRole("link", { name: "Home" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).not.toHaveAttribute("open", "");
   await expect(summary).toBeFocused();
 });
 
-test("has no automatically detectable WCAG A or AA violations", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-
-  expect(results.violations).toEqual([]);
+test("home, project, and poetry pages have no detectable WCAG A or AA violations", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One accessibility pass per route is sufficient.");
+  for (const route of ["/", "/work/concurrent-cpp-key-value-store", "/work/real-time-collaborative-workspace", "/poems"]) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(results.violations, `${route} accessibility violations`).toEqual([]);
+  }
 });

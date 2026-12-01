@@ -15,6 +15,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: `${baseUrl}/work/concurrent-cpp-key-value-store`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/work/real-time-collaborative-workspace`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     ...poems.map((poem) => ({
       url: `${baseUrl}/poems/${poem.slug}`,
       changeFrequency: "yearly" as const,

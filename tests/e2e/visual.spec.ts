@@ -17,11 +17,10 @@ test("portfolio matches the reviewed full-page baseline", async ({ page }) => {
 });
 
 test("collaborative editor hint matches the reviewed component baseline", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/work/real-time-collaborative-workspace", { waitUntil: "networkidle" });
   await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
   await page.waitForFunction(() => document.documentElement.dataset.deferredStylesReady === "true");
-  await page.locator("#collab-work summary").click();
-  await page.locator("#collab-work .project-demo-frame").scrollIntoViewIfNeeded();
+  await page.locator(".project-demo-frame").scrollIntoViewIfNeeded();
   await expect(page.locator('[data-demo-kind="collaborative"]')).toHaveAttribute("data-demo-ready", "true");
   await expect(page.locator(".collaborative-demo")).toBeAttached();
   await page.locator(".site-header").evaluate((header) => { (header as HTMLElement).style.display = "none"; });
@@ -32,6 +31,16 @@ test("collaborative editor hint matches the reviewed component baseline", async 
   await expect(demo).toHaveScreenshot("collaborative-editor-hint.png", {
     stylePath: stabilityStyles,
   });
+});
+
+test("project guide matches the reviewed evidence interaction", async ({ page }) => {
+  await page.goto("/work/concurrent-cpp-key-value-store", { waitUntil: "networkidle" });
+  const guide = page.locator(".project-assistant");
+  await guide.scrollIntoViewIfNeeded();
+  await guide.getByRole("button", { name: "How does the server handle multiple clients?" }).click();
+  await page.locator(".site-header").evaluate((header) => { (header as HTMLElement).style.display = "none"; });
+  await page.locator(".skip-link").evaluate((link) => { (link as HTMLElement).style.display = "none"; });
+  await expect(guide).toHaveScreenshot("project-guide.png", { stylePath: stabilityStyles });
 });
 
 test("poetry index matches the reviewed book layout", async ({ page }) => {

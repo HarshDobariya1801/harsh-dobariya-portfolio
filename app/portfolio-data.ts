@@ -132,11 +132,12 @@ export const experience = [
 export const projects = [
   {
     id: "distributed-key-value-store",
+    slug: "concurrent-cpp-key-value-store",
     number: "01",
-    title: "Distributed Key-Value Store",
+    title: "Concurrent C++ Key-Value Store",
     subtitle: "Concurrency, eviction, persistence",
     description:
-      "A high-performance in-memory database with TCP communication, concurrent client handling, TTL expiration, LRU eviction, and append-only persistence.",
+      "A single-node in-memory database with TCP communication, concurrent client handling, TTL expiration, LRU eviction, and append-only persistence.",
     technologies: ["C++", "TCP/IP", "Multithreading", "CMake"],
     decisions: [
       "A bounded worker pool separates network acceptance from command execution.",
@@ -148,6 +149,7 @@ export const projects = [
   },
   {
     id: "real-time-collaborative-workspace",
+    slug: "real-time-collaborative-workspace",
     number: "02",
     title: "Real-Time Collaborative Workspace",
     subtitle: "Presence, synchronization, durable state",

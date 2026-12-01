@@ -9,7 +9,7 @@ Editorial personal site for [harshdobariya.com](https://harshdobariya.com), desi
 - CSS design tokens and responsive layouts
 - Cloudflare-backed Sites hosting
 
-The site avoids third-party font and animation downloads. Its distributed key-value store and collaborative workspace demonstrations are built as accessible React interfaces. Motion is implemented with CSS and IntersectionObserver and respects `prefers-reduced-motion`.
+The site avoids third-party font and animation downloads. Its concurrent key-value store and collaborative workspace demonstrations are built as accessible React interfaces. Motion is implemented with CSS and IntersectionObserver and respects `prefers-reduced-motion`.
 
 ## Run locally
 
@@ -40,12 +40,15 @@ When a visual change is intentional, inspect it at all three viewports before ru
 ## Routes
 
 - `/`: portfolio overview
+- `/work/concurrent-cpp-key-value-store`: key-value store project record and interactive guide
+- `/work/real-time-collaborative-workspace`: collaboration project record and live demo
+- `/poems` and `/poems/<slug>`: bilingual poetry collection
 - `/Harsh_Dobariya_Resume.pdf`: resume
 - `/sitemap.xml` and `/robots.txt`: search metadata
 
 ## Editing content
 
-Structured profile, experience, education, project, and tool content lives in `app/portfolio-data.ts`. The collection covers and reading views are composed in `app/page.tsx`; the live project demonstrations remain isolated in `app/KVStoreDemo.tsx` and `app/CollaborativeDemo.tsx`.
+Structured profile, experience, education, project, and tool content lives in `app/portfolio-data.ts`. Case-study evidence lives in `app/work/project-content.ts`; optional first-person notes are intentionally isolated in `app/work/project-notes.ts` so they are rendered only after Harsh approves them. The live project demonstrations remain isolated in `app/KVStoreDemo.tsx` and `app/CollaborativeDemo.tsx`.
 
 ## Deployment
 

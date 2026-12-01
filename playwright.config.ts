@@ -29,7 +29,7 @@ export default defineConfig({
     colorScheme: "light",
     reducedMotion: "reduce",
     locale: "en-US",
-    timezoneId: "America/Phoenix",
+    timezoneId: "America/Los_Angeles",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

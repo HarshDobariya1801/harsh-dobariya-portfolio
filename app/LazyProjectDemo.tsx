@@ -13,7 +13,7 @@ function DemoPlaceholder({ kind }: { kind: DemoKind }) {
   return (
     <div className="demo-lazy-placeholder" role="status">
       <span>Interactive demo</span>
-      <strong>{kind === "kv" ? "Distributed system" : "Collaborative workspace"}</strong>
+      <strong>{kind === "kv" ? "Concurrent C++ store" : "Collaborative workspace"}</strong>
       <small>Loading as it enters view</small>
     </div>
   );
