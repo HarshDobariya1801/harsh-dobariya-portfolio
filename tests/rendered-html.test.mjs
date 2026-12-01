@@ -65,7 +65,8 @@ test("server-renders direct project pages with transparent evidence boundaries",
   assert.match(kv, /Multi-node future/);
   assert.match(kv, /data-demo-kind="kv"/);
   assert.match(kv, /not contain the C\+\+ project source or a benchmark harness/);
-  assert.doesNotMatch(kv, /My note · Harsh/);
+  assert.match(kv, /My note · Harsh/);
+  assert.match(kv, /The hardest part was not the command syntax/);
 
   const collabResponse = await render("/work/real-time-collaborative-workspace");
   assert.equal(collabResponse.status, 200);
@@ -75,6 +76,7 @@ test("server-renders direct project pages with transparent evidence boundaries",
   assert.match(collab, /PostgreSQL/);
   assert.match(collab, /Reconnect behavior is not represented/);
   assert.match(collab, /data-demo-kind="collaborative"/);
+  assert.match(collab, /The difficult part was deciding which work needed to feel immediate/);
 });
 
 test("sitemap includes project and poetry routes", async () => {
@@ -121,5 +123,5 @@ test("includes the required local assets and editable content sources", async ()
   assert.equal(ogImage.readUInt32BE(20), 630);
   assert.ok(poemCoverDesktop.size > poemCoverMobile.size);
   assert.match(readme, /concurrent-cpp-key-value-store/);
-  assert.match(notes, /Harsh-approved first-person notes/);
+  assert.match(notes, /The hardest part was not the command syntax/);
 });
