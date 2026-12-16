@@ -1,13 +1,9 @@
-import LegacyHashRedirect from "./LegacyHashRedirect";
 import LivingArchive from "./LivingArchive";
-import ScrollMotion from "./ScrollMotion";
 import SiteHeader from "./SiteHeader";
 
 export default function Home() {
   return (
     <main className="entrance-room" id="top">
-      <LegacyHashRedirect />
-      <ScrollMotion />
       <a className="skip-link" href="#entrance-content">Skip to entrance</a>
       <SiteHeader current="entrance" />
       <section className="entrance-scene" id="entrance-content" aria-labelledby="entrance-title">

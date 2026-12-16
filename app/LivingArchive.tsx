@@ -1,6 +1,4 @@
-"use client";
-
-import { useState, type CSSProperties, type PointerEvent } from "react";
+import type { CSSProperties } from "react";
 
 const rooms = [
   { href: "/experience", label: "Experience", note: "Professional work", x: 17, y: 28, tone: "forest" },
@@ -12,19 +10,8 @@ const rooms = [
 ] as const;
 
 export default function LivingArchive() {
-  const [active, setActive] = useState("Contact");
-
-  const move = (event: PointerEvent<HTMLElement>) => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-    const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-    event.currentTarget.style.setProperty("--scene-x", `${(x * 9).toFixed(2)}px`);
-    event.currentTarget.style.setProperty("--scene-y", `${(y * 7).toFixed(2)}px`);
-  };
-
   return (
-    <div className="archive-stage" onPointerMove={move} onPointerLeave={(event) => { event.currentTarget.style.removeProperty("--scene-x"); event.currentTarget.style.removeProperty("--scene-y"); }}>
+    <div className="archive-stage">
       <svg className="archive-ribbon" viewBox="0 0 900 700" role="img" aria-labelledby="ribbon-title ribbon-description">
         <title id="ribbon-title">A folded architectural ribbon connecting the portfolio rooms</title>
         <desc id="ribbon-description">Six folded surfaces move between precise technical lines and softer organic curves.</desc>
@@ -65,10 +52,8 @@ export default function LivingArchive() {
             data-room={room.tone}
             href={room.href}
             key={room.href}
-            className={active === room.label ? "is-active" : undefined}
+            className={room.label === "Contact" ? "is-active" : undefined}
             style={{ "--point-x": `${room.x}%`, "--point-y": `${room.y}%` } as CSSProperties}
-            onPointerEnter={() => setActive(room.label)}
-            onFocus={() => setActive(room.label)}
           >
             <i aria-hidden="true" />
             <span>{room.label}<small>{room.note}</small></span>
