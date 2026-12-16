@@ -38,7 +38,7 @@ export default async function PoemPage({ params }: PoemPageProps) {
       <PoemsHeader />
       <article className="poem-reading" id="poem-content" lang={poem.language}>
         <header>
-          <a className="all-poems-link" href="/poems">All poems</a>
+          <a className="all-poems-link" data-transition-link href="/poems">All poems</a>
           <h1>{poem.title}</h1>
           {subtitle ? <p className="poem-subtitle"><strong>{subtitle}</strong></p> : null}
         </header>
@@ -47,10 +47,10 @@ export default async function PoemPage({ params }: PoemPageProps) {
           {nextPoem ? (
             <>
               <span>Next poem</span>
-              <a href={`/poems/${nextPoem.slug}`} lang={nextPoem.language}>{nextPoem.title}</a>
+              <a data-transition-link href={`/poems/${nextPoem.slug}`} lang={nextPoem.language}>{nextPoem.title}</a>
             </>
           ) : (
-            <a href="/poems">Back to all poems.</a>
+            <a data-transition-link href="/poems">Back to all poems.</a>
           )}
         </footer>
       </article>

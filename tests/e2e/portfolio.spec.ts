@@ -33,35 +33,36 @@ test("home and direct project routes load without runtime failures or overflow",
   }
 });
 
-test("the evidence-led homepage preserves content and order", async ({ page }) => {
+test("the field-journal homepage preserves content and order", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.getByRole("heading", { name: /I build reliable backend systems/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Three records of the work." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Where logic meets imagination/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Explore Harsh's portfolio" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Making invoice updates reliable during a billing migration." })).toBeVisible();
   await expect(page.getByText("15%", { exact: true })).toBeVisible();
   await expect(page.getByText("2,000+", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Concurrent C\+\+ store/ })).toHaveAttribute("href", "/work/concurrent-cpp-key-value-store");
-  await expect(page.getByRole("link", { name: /Real-time collaboration/ })).toHaveAttribute("href", "/work/real-time-collaborative-workspace");
+  await expect(page.locator(".lab-record-1").getByRole("link", { name: /Open the working project record/ })).toHaveAttribute("href", "/work/concurrent-cpp-key-value-store");
+  await expect(page.locator(".lab-record-2").getByRole("link", { name: /Open the working project record/ })).toHaveAttribute("href", "/work/real-time-collaborative-workspace");
 
-  const order = await page.evaluate(() => ["intro", "experience", "work", "education", "about"].map((id) => document.getElementById(id)?.offsetTop ?? -1));
+  const order = await page.evaluate(() => ["intro", "experience", "work", "education", "poetry", "about"].map((id) => document.getElementById(id)?.offsetTop ?? -1));
   expect(order).toEqual([...order].sort((a, b) => a - b));
 });
 
-test("hero architecture preview responds to its control", async ({ page }) => {
+test("connection map exposes keyboard-accessible destinations and previews", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  const preview = page.locator(".hero-preview");
-  await preview.getByRole("button", { name: "Run edit flow" }).click();
-  await expect(preview.locator(".hero-sync-flow span").last()).toHaveClass(/is-active/);
-  await expect(preview.locator("[aria-live='polite']")).toContainText("Client B");
+  const map = page.getByRole("navigation", { name: "Explore Harsh's portfolio" });
+  await expect(map.getByRole("link")).toHaveCount(6);
+  await map.getByRole("link", { name: "Systems Lab" }).focus();
+  await expect(page.locator(".map-caption")).toContainText("Concurrency, real-time collaboration, and evidence.");
+  await expect(map.getByRole("link", { name: "Systems Lab" })).toHaveClass(/is-active/);
 });
 
-test("desktop hero keeps both actions and the full demo in the opening viewport", async ({ page }, testInfo) => {
+test("desktop hero keeps its primary actions and map in the opening viewport", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The laptop composition is desktop-specific.");
   await page.goto("/", { waitUntil: "networkidle" });
   const selectors = [
-    page.getByRole("link", { name: "View work" }),
+    page.locator(".hero-actions").getByRole("link", { name: "Experience" }),
     page.getByRole("link", { name: "Resume", exact: true }).first(),
-    page.locator(".hero-preview"),
+    page.locator(".connection-map"),
   ];
   for (const element of selectors) {
     await expect(element).toBeInViewport();

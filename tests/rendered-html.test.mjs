@@ -13,15 +13,17 @@ async function render(pathname = "/") {
   }, { waitUntil() {}, passThroughOnException() {} });
 }
 
-test("server-renders the evidence-led portfolio in the requested order", async () => {
+test("server-renders the connected field-journal portfolio in the requested order", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   const html = await response.text();
 
   assert.match(html, /<title>Harsh Dobariya \| Software Engineer<\/title>/i);
-  assert.match(html, /I build reliable/);
-  assert.match(html, /backend systems/);
-  assert.match(html, /I(?:'|&apos;)ve modernized a production billing workflow/i);
+  assert.match(html, /Where logic/);
+  assert.match(html, /meets <em>imagination/);
+  assert.match(html, /I build software systems, explore ideas/);
+  assert.match(html, /Explore Harsh(?:'|&#x27;)s portfolio/);
+  assert.match(html, /The Systems Lab/);
   assert.match(html, /Real-Time Collaborative Workspace/);
   assert.match(html, /Concurrent C\+\+ Key-Value Store/);
   assert.match(html, /Making invoice updates reliable during a billing migration/);
@@ -42,13 +44,13 @@ test("server-renders the evidence-led portfolio in the requested order", async (
   assert.match(html, /harsh-dobariya-962238183/);
   assert.match(html, /HarshDobariya1801/);
 
-  const hero = html.indexOf('class="hero section-shell"');
-  const evidence = html.indexOf('class="evidence-strip');
+  const hero = html.indexOf('class="field-hero section-shell"');
   const experience = html.indexOf('id="experience"');
   const projects = html.indexOf('id="work"');
   const education = html.indexOf('id="education"');
+  const poetry = html.indexOf('id="poetry"');
   const about = html.indexOf('id="about"');
-  assert.ok(hero > -1 && hero < evidence && evidence < experience && experience < projects && projects < education && education < about);
+  assert.ok(hero > -1 && hero < experience && experience < projects && projects < education && education < poetry && poetry < about);
 
   const visibleText = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(visibleText, /\blorem ipsum\b|AgentTime|AI Resume Analyzer|multi-node capability|benchmark result/i);

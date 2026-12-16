@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DeferredStyles from "./DeferredStyles";
+import PageTransition from "./PageTransition";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -89,6 +90,7 @@ export default function RootLayout({
       </head>
       <body>
         <DeferredStyles />
+        <PageTransition />
         {children}
         <script
           type="application/ld+json"

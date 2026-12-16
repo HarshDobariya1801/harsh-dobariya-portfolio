@@ -1,18 +1,21 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids Vinext's production next/link runtime crash. */
+import type { CSSProperties } from "react";
 import CopyEmail from "./CopyEmail";
 import CountUp from "./CountUp";
-import HeroCollaborationPreview from "./HeroCollaborationPreview";
+import ConnectionMap from "./ConnectionMap";
+import PortfolioGuide from "./PortfolioGuide";
 import ScrollMotion from "./ScrollMotion";
 import SiteHeader from "./SiteHeader";
+import { poems } from "./poems/poems-data";
 import { education, experience, profile, projects, toolGroups } from "./portfolio-data";
 
 const ninja = experience.find((item) => item.id === "ninja-technolabs")!;
 const otherExperience = experience.filter((item) => item.id !== "ninja-technolabs");
 
-function SectionHeading({ eyebrow, title, intro, id }: { eyebrow: string; title: string; intro: string; id: string }) {
+function SectionHeading({ marker, title, intro, id }: { marker: string; title: string; intro: string; id: string }) {
   return (
     <header className="section-heading" data-reveal>
-      <p>{eyebrow}</p>
+      <p>{marker}</p>
       <div>
         <h2 id={id}>{title}</h2>
         <p>{intro}</p>
@@ -21,100 +24,81 @@ function SectionHeading({ eyebrow, title, intro, id }: { eyebrow: string; title:
   );
 }
 
-function ArchitectureThumbnail({ kind }: { kind: "kv" | "collaboration" }) {
-  if (kind === "kv") {
-    return (
-      <div className="project-architecture project-architecture-kv" role="img" aria-label="TCP clients send commands through a worker pool to in-memory state and an append-only file">
-        <span>Clients</span><i /><span>TCP</span><i /><span>Workers</span><i /><span>Memory</span>
-        <b>AOF<br />recovery</b>
-      </div>
-    );
-  }
+function ArchitectureField({ kind }: { kind: "kv" | "collaboration" }) {
+  const nodes = kind === "kv"
+    ? ["TCP clients", "Listener", "Worker pool", "KV engine", "Memory"]
+    : ["Browser A", "Node A", "Redis", "Node B", "Browser B"];
 
   return (
-    <div className="project-architecture project-architecture-collab" role="img" aria-label="Two browser sessions synchronize through WebSockets and Redis, with PostgreSQL persistence">
-      <span>Browser A</span><i /><span>WebSocket</span><i /><span>Redis</span><i /><span>Browser B</span>
-      <b>PostgreSQL<br />durable state</b>
+    <div className={`architecture-field ${kind}`} role="img" aria-label={kind === "kv" ? "TCP clients connect through a worker pool to an in-memory key-value engine with append-only recovery" : "Two browsers synchronize through Node.js WebSocket servers and Redis Pub/Sub while PostgreSQL stores durable state"}>
+      <div className="architecture-route">
+        {nodes.map((node, index) => (
+          <span key={node}><i />{node}{index < nodes.length - 1 ? <b /> : null}</span>
+        ))}
+      </div>
+      <div className="architecture-policies">
+        {kind === "kv" ? <><span>TTL expiry</span><span>LRU eviction</span><span>AOF recovery</span></> : <><span>Presence</span><span>Live fan-out</span><span>PostgreSQL state</span></>}
+      </div>
     </div>
-  );
-}
-
-function EvidenceStrip() {
-  return (
-    <section className="evidence-strip section-shell" aria-labelledby="evidence-title">
-      <div className="evidence-heading">
-        <p>Selected evidence</p>
-        <h2 id="evidence-title">Three records of the work.</h2>
-      </div>
-      <div className="evidence-list">
-        <a href="#ninja-work">
-          <span>01 / Production</span>
-          <strong>Billing workflow migration</strong>
-          <p>Transactional updates for related invoice records in a React, Node.js, and MySQL system.</p>
-          <i>View experience</i>
-        </a>
-        <a href="/work/real-time-collaborative-workspace">
-          <span>02 / Project</span>
-          <strong>Real-time collaboration</strong>
-          <p>Two editable browser sessions connected through WebSockets, Redis Pub/Sub, and PostgreSQL.</p>
-          <i>Open project</i>
-        </a>
-        <a href="/work/concurrent-cpp-key-value-store">
-          <span>03 / Project</span>
-          <strong>Concurrent C++ store</strong>
-          <p>TCP command handling with bounded workers, TTL, LRU, and append-only recovery.</p>
-          <i>Open project</i>
-        </a>
-      </div>
-    </section>
   );
 }
 
 function ExperienceSection() {
   return (
-    <section className="home-section experience-section" id="experience" data-nav-section aria-labelledby="experience-title">
+    <section className="journal-section experience-section" id="experience" data-nav-section aria-labelledby="experience-title">
       <div className="section-shell">
-        <SectionHeading eyebrow="01 / Experience" title="Work measured by what changed." intro="Production engineering across billing, product operations, data migration, and delivery pipelines." id="experience-title" />
-        <article className="featured-experience" id="ninja-work" data-reveal>
-          <div className="experience-title-block">
-            <p>Featured record</p>
-            <h3>Making invoice updates reliable during a billing migration.</h3>
-            <dl>
-              <div><dt>Company</dt><dd>{ninja.company}</dd></div>
-              <div><dt>Role</dt><dd>{ninja.role}</dd></div>
-              <div><dt>Period</dt><dd>{ninja.period}</dd></div>
-              <div><dt>Location</dt><dd>{ninja.location}</dd></div>
-            </dl>
+        <SectionHeading marker="Connection 01 / Engineering in practice" title="Systems become real when people depend on them." intro="Production work across billing, APIs, data migration, product workflows, and delivery infrastructure." id="experience-title" />
+
+        <article className="experience-case" id="ninja-work" data-reveal>
+          <div className="case-index">
+            <span>Featured field record</span>
+            <p>{ninja.period}</p>
           </div>
-          <div className="experience-narrative">
-            <p className="lead">A fragmented legacy workflow moved into one relational system, with explicit API contracts and transactional updates protecting related records.</p>
-            <div className="billing-flow" role="img" aria-label="Invoice change moves through React, a Node.js API, a MySQL transaction, and related billing records">
-              <span>React form</span><i /><span>Node.js API</span><i /><span>MySQL transaction</span><i /><span>Related records</span>
+          <div className="case-title">
+            <p>{ninja.company} / {ninja.role}</p>
+            <h3>Making invoice updates reliable during a billing migration.</h3>
+            <p>{ninja.location}</p>
+          </div>
+          <div className="case-story">
+            <div>
+              <span>Situation</span>
+              <p>A fragmented legacy workflow needed to move into one relational system without breaking related billing records.</p>
             </div>
-            <details className="experience-details">
-              <summary>Implementation details</summary>
+            <div>
+              <span>Engineering decision</span>
+              <p>Use explicit REST contracts and transactional MySQL updates across the React and Node.js workflow.</p>
+            </div>
+            <div className="billing-field" role="img" aria-label="React form flows through a Node.js API into one MySQL transaction and related invoice records">
+              {['React form', 'Node.js API', 'MySQL transaction', 'Related records'].map((node, index) => <span key={node}>{node}{index < 3 ? <i /> : null}</span>)}
+            </div>
+            <details className="field-details">
+              <summary>Read the implementation record</summary>
               <ul>{ninja.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
             </details>
           </div>
-          <div className="experience-outcomes" aria-label="Reported portfolio outcomes">
+          <div className="case-outcomes" aria-label="Reported portfolio outcomes">
             {ninja.metrics.filter((metric) => "featured" in metric && metric.featured).map((metric) => (
               <div key={metric.label}><strong><CountUp value={metric.value} /></strong><span>{metric.label}</span></div>
             ))}
             <p>Reported figures preserved from the existing portfolio. Measurement notes are not included in this repository.</p>
           </div>
         </article>
-        <div className="experience-index" aria-label="Additional professional experience">
+
+        <div className="experience-collection" aria-label="Additional professional experience">
           {otherExperience.map((item, index) => (
-            <article className="experience-row" key={item.id} data-reveal>
-              <span>{String(index + 2).padStart(2, "0")}</span>
-              <div className="experience-row-title"><h3>{item.company}</h3><p>{item.role}</p></div>
-              <div className="experience-row-copy">
-                <p>{item.summary}</p>
-                <details className="experience-details"><summary>Contribution details</summary><ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
+            <article className="experience-record" key={item.id} data-reveal>
+              <div className="record-number"><span>0{index + 2}</span><i /></div>
+              <div className="record-heading">
+                <p>{item.period}</p>
+                <h3>{item.company}</h3>
+                <p>{item.role} / {item.location}</p>
               </div>
-              <div className="experience-row-meta">
-                <p>{item.period}</p><p>{item.location}</p>
-                {item.metrics[0] ? <strong>{item.metrics[0].value} <small>{item.metrics[0].label}</small></strong> : null}
+              <div className="record-body">
+                <p>{item.summary}</p>
+                <details className="field-details"><summary>Contribution details</summary><ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>
+              </div>
+              <div className="record-outcome">
+                {item.metrics[0] ? <><strong>{item.metrics[0].value}</strong><span>{item.metrics[0].label}</span></> : null}
               </div>
             </article>
           ))}
@@ -126,23 +110,28 @@ function ExperienceSection() {
 
 function ProjectsSection() {
   return (
-    <section className="home-section projects-section section-shell" id="work" data-nav-section aria-labelledby="work-title">
-      <SectionHeading eyebrow="02 / Selected projects" title="Software you can inspect." intro="Each project pairs an engineering decision with a working browser demonstration or architecture walkthrough." id="work-title" />
-      <div className="project-list">
-        {projects.map((project, index) => (
-          <article className="project-card" key={project.id} data-reveal>
-            <div className="project-card-copy">
-              <p>Project / {project.number}</p><h3>{project.title}</h3><p>{project.description}</p>
-              <ul aria-label={`${project.title} technologies`}>{project.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
-              <a href={`/work/${project.slug}`}>Read the project</a>
-            </div>
-            <div className="project-card-visual">
-              <div className="visual-caption"><span>Architecture illustration</span><small>{project.subtitle}</small></div>
-              <ArchitectureThumbnail kind={index === 0 ? "kv" : "collaboration"} />
-              <p>{project.decisions[0]}</p>
-            </div>
-          </article>
-        ))}
+    <section className="journal-section systems-section" id="work" data-nav-section aria-labelledby="work-title">
+      <div className="section-shell">
+        <SectionHeading marker="Connection 02 / The Systems Lab" title="Inspect the behavior, not just the technology list." intro="Two projects presented through their hardest boundaries: concurrent state and live distributed collaboration." id="work-title" />
+        <div className="systems-lab">
+          {projects.map((project, index) => (
+            <article className={`lab-record lab-record-${index + 1}`} key={project.id} data-reveal>
+              <div className="lab-copy">
+                <p>Experiment {project.number}</p>
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+                <div className="lab-decision"><span>Design decision</span><p>{project.decisions[0]}</p></div>
+                <ul aria-label={`${project.title} technologies`}>{project.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
+                <a data-transition-link href={`/work/${project.slug}`}>Open the working project record</a>
+              </div>
+              <div className="lab-visual">
+                <div className="visual-index"><span>{index === 0 ? "Command path" : "Edit path"}</span><small>{project.subtitle}</small></div>
+                <ArchitectureField kind={index === 0 ? "kv" : "collaboration"} />
+                <p>{index === 0 ? "The browser demo traces deterministic commands. It is not the C++ runtime." : "The browser demo synchronizes two editable panels and exposes the documented event path."}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -150,19 +139,22 @@ function ProjectsSection() {
 
 function EducationSection() {
   return (
-    <section className="home-section education-section" id="education" data-nav-section aria-labelledby="education-title">
+    <section className="journal-section education-section" id="education" data-nav-section aria-labelledby="education-title">
       <div className="section-shell">
-        <SectionHeading eyebrow="03 / Education" title="The foundations behind the systems." intro="Graduate and undergraduate study across data, databases, networks, operating systems, and software engineering." id="education-title" />
-        <div className="education-grid">
-          {education.map((item, index) => (
-            <article key={item.id} data-reveal>
-              <span>0{index + 1}</span><h3>{item.school}</h3><p className="degree">{item.degree}</p>
+        <SectionHeading marker="Connection 03 / The roots" title="Two places, one evolving technical foundation." intro="A line from Gujarat to Arizona through computing fundamentals, data, networks, and intelligent systems." id="education-title" />
+        <div className="education-journey" data-reveal>
+          <div className="journey-line" aria-hidden="true"><i /><i /><span>India</span><span>United States</span></div>
+          {education.slice().reverse().map((item, index) => (
+            <article key={item.id}>
+              <div className="education-marker"><span>0{index + 1}</span><i /></div>
+              <p>{item.period}</p>
+              <h3>{item.school}</h3>
+              <p className="degree">{item.degree}</p>
               <dl>
                 <div><dt>{item.scoreLabel}</dt><dd>{item.score}</dd></div>
-                <div><dt>Study period</dt><dd>{item.period}</dd></div>
                 <div><dt>Location</dt><dd>{item.location}</dd></div>
               </dl>
-              <h4>Selected coursework</h4><ul>{item.subjects.map((subject) => <li key={subject}>{subject}</li>)}</ul>
+              <details className="field-details"><summary>Selected coursework</summary><ul>{item.subjects.map((subject) => <li key={subject}>{subject}</li>)}</ul></details>
               {"note" in item ? <p className="education-note">{item.note}</p> : null}
             </article>
           ))}
@@ -172,24 +164,78 @@ function EducationSection() {
   );
 }
 
+function PoetrySection() {
+  const featured = poems[4];
+  return (
+    <section className="journal-section poetry-section" id="poetry" data-nav-section aria-labelledby="poetry-title">
+      <div className="section-shell poetry-shell">
+        <div className="poetry-image" data-reveal>
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/poems/poems-cover-720.webp" />
+            <img src="/poems/poems-cover-1600.webp" alt="A solitary tree beside calm water under layered clouds" decoding="async" fetchPriority="low" width="1600" height="900" />
+          </picture>
+          <span>Quiet field / Poems</span>
+        </div>
+        <div className="poetry-copy" data-reveal>
+          <p>Connection 04 / The quiet side</p>
+          <h2 id="poetry-title">Some questions arrive as systems. Others arrive as poems.</h2>
+          <p>English and Hindi writing on love, distance, identity, and looking within, preserved with its original rhythm and line breaks.</p>
+          <blockquote lang="hi">“उस पते पर कोई नहीं था”<span>Featured poem</span></blockquote>
+          <div>
+            <a data-transition-link href={`/poems/${featured.slug}`}>Read the featured poem</a>
+            <a data-transition-link href="/poems">Open all poems</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function AboutSection() {
   return (
-    <section className="home-section about-section" id="about" data-nav-section aria-labelledby="about-title">
+    <section className="journal-section about-section" id="about" data-nav-section aria-labelledby="about-title">
       <div className="section-shell">
-        <SectionHeading eyebrow="04 / About and contact" title="Systems thinking, product care." intro="I build backend foundations and the interfaces that make their behavior clear." id="about-title" />
-        <div className="about-grid">
-          <div className="about-statement" data-reveal>
-            <p>I am a software engineer based in Seattle. My work spans APIs, relational data, real-time systems, and accessible product interfaces.</p>
-            <p>Outside engineering, I write in English and Hindi. <a href="/poems">Read the poetry collection</a></p>
+        <SectionHeading marker="Connection 05 / The person" title="The work is technical. The reasons are human." intro="A practice shaped by systems thinking, careful interfaces, curiosity, and the habit of returning to first principles." id="about-title" />
+        <div className="about-composition">
+          <div className="about-essay" data-reveal>
+            <p>I&apos;m a software engineer based in Seattle, building backend foundations and the products they power.</p>
+            <p>My path from India to the United States has made me attentive to context: how people understand a system, where trust breaks, and what must stay reliable when conditions change.</p>
+            <p>Beyond engineering, I read around philosophy and spiritual inquiry, write poetry in English and Hindi, and keep learning about distributed systems and intelligent applications.</p>
           </div>
-          <div className="tool-index" data-reveal><p>Working set</p><dl>{toolGroups.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.tools.join(" / ")}</dd></div>)}</dl></div>
+          <div className="interest-field" data-reveal aria-label="Connected interests">
+            {['Distributed systems', 'Artificial intelligence', 'Philosophy', 'Poetry', 'Continuous learning', 'Meaningful products'].map((interest, index) => <span key={interest} style={{ '--interest-index': index } as CSSProperties}>{interest}</span>)}
+            <i aria-hidden="true" />
+          </div>
+          <div className="tool-index" data-reveal>
+            <p>Working set</p>
+            <dl>{toolGroups.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.tools.join(" / ")}</dd></div>)}</dl>
+          </div>
         </div>
+
+        <div className="guide-section" aria-labelledby="guide-title">
+          <div className="guide-heading" data-reveal>
+            <p>Ask the portfolio</p>
+            <h2 id="guide-title">A small index of useful questions.</h2>
+            <p>This is an honest local guide to verified content, not a chatbot pretending to be Harsh.</p>
+          </div>
+          <PortfolioGuide />
+        </div>
+
         <div className="contact-block" id="contact" data-reveal>
-          <p>Available for software engineering opportunities</p><h3>Let&apos;s build something dependable.</h3>
-          <div className="email-row"><a href={`mailto:${profile.email}`}>{profile.email}</a><CopyEmail email={profile.email} /></div>
-          <nav aria-label="Contact links">
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub</a><a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume</a><a href="#top">Back to top</a>
-          </nav>
+          <div>
+            <p>Connection 06 / Contact</p>
+            <h3>Let&apos;s build something dependable and worth understanding.</h3>
+          </div>
+          <div className="contact-actions">
+            <p>Available for software engineering opportunities. Open to relocate for the right opportunity.</p>
+            <div className="email-row"><a href={`mailto:${profile.email}`}>{profile.email}</a><CopyEmail email={profile.email} /></div>
+            <nav aria-label="Contact links">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+              <a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume</a>
+              <a data-transition-link href="#top">Back to the map</a>
+            </nav>
+          </div>
         </div>
       </div>
     </section>
@@ -199,19 +245,37 @@ function AboutSection() {
 export default function Home() {
   return (
     <main id="top">
-      <ScrollMotion /><a className="skip-link" href="#main-content">Skip to content</a><SiteHeader />
+      <ScrollMotion />
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SiteHeader />
       <div id="main-content">
-        <section className="hero section-shell" id="intro" data-nav-section aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="hero-eyebrow" data-reveal>Software engineer / Seattle, Washington</p>
-            <h1 id="hero-title" data-reveal>I build reliable <em>backend systems</em>.</h1>
-            <p className="hero-support" data-reveal>I&apos;ve modernized a production billing workflow and built a real-time collaboration app and a concurrent C++ key-value store.</p>
-            <div className="hero-actions" data-reveal><a className="primary-action" href="#work">View work</a><a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume</a></div>
+        <section className="field-hero section-shell" id="intro" data-nav-section aria-labelledby="hero-title">
+          <div className="field-hero-copy">
+            <p className="hero-kicker" data-reveal>Software engineer / Seattle, Washington</p>
+            <p className="hero-name" data-reveal>Harsh Dobariya</p>
+            <h1 id="hero-title" data-reveal>Where logic<br />meets <em>imagination.</em></h1>
+            <p className="hero-support" data-reveal>I build software systems, explore ideas, and occasionally turn thoughts into poetry.</p>
+            <div className="hero-actions" data-reveal>
+              <a className="primary-action" data-transition-link href="#experience">Experience</a>
+              <a href="/Harsh_Dobariya_Resume.pdf" target="_blank">Resume</a>
+              <a data-transition-link href="#work">Systems Lab</a>
+            </div>
+            <p className="hero-status" data-reveal><i /> Available for software engineering roles. Open to relocate.</p>
           </div>
-          <HeroCollaborationPreview />
-          <p className="hero-status" data-reveal><i /> Available for software engineering roles. Open to relocate for the right opportunity.</p>
+          <ConnectionMap />
         </section>
-        <EvidenceStrip /><ExperienceSection /><ProjectsSection /><EducationSection /><AboutSection />
+
+        <div className="journal-opening section-shell" aria-label="Field journal introduction" data-reveal>
+          <span>Field journal / 2026</span>
+          <p>Six connected studies of engineering, learning, writing, and the questions that keep the work alive.</p>
+          <i />
+        </div>
+
+        <ExperienceSection />
+        <ProjectsSection />
+        <EducationSection />
+        <PoetrySection />
+        <AboutSection />
       </div>
     </main>
   );

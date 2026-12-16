@@ -3,14 +3,11 @@
   --devanagari: "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Mangal", serif;
   min-height: 100vh;
   background-color: var(--bg);
-  background-image: url("/paper-grain.png");
-  background-repeat: repeat;
-  background-size: 180px 180px;
 }
 
 .poems-site-header {
   border-bottom-color: var(--line);
-  background: rgba(244,241,232,.94);
+  background: rgba(243,239,230,.94);
   -webkit-backdrop-filter: blur(16px) saturate(115%);
   backdrop-filter: blur(16px) saturate(115%);
 }
@@ -25,7 +22,7 @@
   position: relative;
   margin: clamp(1rem, 2.5vw, 2rem) auto 0;
   overflow: hidden;
-  background: #241516;
+  background: var(--forest);
   color: #fff9ed;
 }
 
@@ -34,7 +31,7 @@
   z-index: 1;
   inset: 0;
   content: "";
-  background: linear-gradient(90deg, rgba(21,13,14,.93) 0%, rgba(28,15,17,.82) 30%, rgba(28,15,17,.22) 61%, transparent 78%);
+  background: linear-gradient(90deg, rgba(22,45,39,.92) 0%, rgba(22,45,39,.74) 32%, rgba(22,45,39,.12) 65%, transparent 80%);
   pointer-events: none;
 }
 
@@ -108,14 +105,14 @@
 
 .poems-cover-copy > a:hover {
   background: #fff9ed;
-  color: #2b1619;
+  color: var(--forest);
   transform: translateY(-2px);
 }
 
 .poems-contents {
   margin-top: clamp(4rem, 7vw, 6rem);
   padding: clamp(4rem, 6vw, 6rem) clamp(1.5rem, 4vw, 4rem) clamp(5rem, 8vw, 7rem);
-  background: #f8f0e3;
+  background: var(--paper);
 }
 
 .poems-contents > header {
@@ -160,7 +157,7 @@
 
 .poems-contents li a:hover {
   padding-inline: 1.25rem;
-  background: rgba(116,27,54,.055);
+  background: var(--forest-soft);
 }
 
 .poems-contents li a:focus-visible {
@@ -170,7 +167,7 @@
 }
 
 .poem-list-title {
-  color: var(--accent);
+  color: var(--forest);
   font-family: var(--serif);
   font-size: clamp(1.65rem, 3vw, 2.55rem);
   letter-spacing: -.025em;
@@ -212,7 +209,7 @@
   min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
-  color: var(--accent);
+  color: var(--accent-dark);
   font-family: var(--mono);
   font-size: .78rem;
   font-weight: 700;
@@ -351,8 +348,8 @@
 
   .poems-cover-copy > a {
     margin-top: 1.5rem;
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--accent-dark);
+    color: var(--accent-dark);
   }
 
   .poems-cover picture {
