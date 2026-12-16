@@ -5,6 +5,19 @@
   background-color: var(--bg);
 }
 
+.poems-index {
+  --bg: #e4e8df;
+  --paper: #f0eee7;
+}
+
+.poems-index .site-header {
+  background: rgba(228,232,223,.94);
+}
+
+.poems-index .poems-cover img {
+  filter: saturate(.78) contrast(1.03);
+}
+
 .poems-site-header {
   border-bottom-color: var(--line);
   background: rgba(243,239,230,.94);

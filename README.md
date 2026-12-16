@@ -1,6 +1,6 @@
 # Harsh Dobariya Portfolio
 
-An interactive field-journal portfolio for [harshdobariya.com](https://harshdobariya.com), designed for recruiters and engineering managers evaluating backend, full-stack, and distributed-systems work.
+An interactive digital exhibition for [harshdobariya.com](https://harshdobariya.com), designed for recruiters and engineering managers evaluating backend, full-stack, and distributed-systems work.
 
 ## Stack
 
@@ -39,7 +39,8 @@ When a visual change is intentional, inspect it at all three viewports before ru
 
 ## Routes
 
-- `/`: portfolio overview
+- `/`: immersive archive entrance
+- `/experience`, `/work`, `/education`, `/about`, `/contact`: independent exhibition rooms
 - `/work/concurrent-cpp-key-value-store`: key-value store project record and interactive guide
 - `/work/real-time-collaborative-workspace`: collaboration project record and live demo
 - `/poems` and `/poems/<slug>`: bilingual poetry collection
@@ -48,7 +49,7 @@ When a visual change is intentional, inspect it at all three viewports before ru
 
 ## Editing content
 
-Structured profile, experience, education, project, and tool content lives in `app/portfolio-data.ts`. The homepage's topographic navigation, route transition, and local evidence guide live in `app/ConnectionMap.tsx`, `app/PageTransition.tsx`, and `app/PortfolioGuide.tsx`. Case-study evidence lives in `app/work/project-content.ts`; optional first-person notes are intentionally isolated in `app/work/project-notes.ts` so they are rendered only after Harsh approves them. The live project demonstrations remain isolated in `app/KVStoreDemo.tsx` and `app/CollaborativeDemo.tsx`.
+Structured profile, experience, education, project, and tool content lives in `app/portfolio-data.ts`. The entrance sculpture, room transition, and local evidence guide live in `app/LivingArchive.tsx`, `app/PageTransition.tsx`, and `app/PortfolioGuide.tsx`. Case-study evidence lives in `app/work/project-content.ts`; optional first-person notes are intentionally isolated in `app/work/project-notes.ts` so they are rendered only after Harsh approves them. The live project demonstrations remain isolated in `app/KVStoreDemo.tsx` and `app/CollaborativeDemo.tsx`.
 
 ## Deployment
 

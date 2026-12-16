@@ -54,14 +54,14 @@ test("poetry layout remains composed at 375px", async ({ page }, testInfo) => {
   expect(currentSource).toContain("poems-cover-720.webp");
 });
 
-test("homepage exposes Poems in desktop and mobile navigation", async ({ page }, testInfo) => {
+test("homepage exposes Poetry in spatial and mobile navigation", async ({ page }, testInfo) => {
   await page.goto("/", { waitUntil: "networkidle" });
 
   if (testInfo.project.name !== "desktop") {
     await page.locator("[data-mobile-nav] summary").click();
-    await expect(page.locator("[data-mobile-nav]").getByRole("link", { name: "Poems" })).toHaveAttribute("href", "/poems");
+    await expect(page.locator("[data-mobile-nav]").getByRole("link", { name: "Poetry" })).toHaveAttribute("href", "/poems");
   } else {
-    await expect(page.locator(".desktop-nav").getByRole("link", { name: "Poems" })).toHaveAttribute("href", "/poems");
+    await expect(page.getByRole("navigation", { name: "Living archive rooms" }).getByRole("link", { name: /Poetry/ })).toHaveAttribute("href", "/poems");
   }
 });
 
@@ -69,7 +69,7 @@ test("poem links navigate through real browser requests", async ({ page }, testI
   test.skip(testInfo.project.name !== "desktop", "One click-through regression is sufficient.");
   await page.goto("/", { waitUntil: "networkidle" });
 
-  await page.locator(".desktop-nav").getByRole("link", { name: "Poems" }).click();
+  await page.getByRole("navigation", { name: "Living archive rooms" }).getByRole("link", { name: /Poetry/ }).click();
   await expect(page).toHaveURL(/\/poems$/);
 
   await page.locator(".poems-contents").getByRole("link", { name: /The Illusion of Two/ }).click();

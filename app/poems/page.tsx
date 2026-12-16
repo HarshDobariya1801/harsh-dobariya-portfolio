@@ -31,7 +31,7 @@ export default function PoemsPage() {
             <p className="poems-eyebrow">A bilingual collection</p>
             <h1 id="poems-title">Poems</h1>
             <p>On love, distance, and looking within.</p>
-            <a data-transition-link href={`/poems/${featuredPoem.slug}`}>Read the featured poem</a>
+            <a data-transition-link data-room="sage" href={`/poems/${featuredPoem.slug}`}>Read the featured poem</a>
           </div>
           <picture>
             <source media="(max-width: 600px)" srcSet="/poems/poems-cover-720.webp" />
@@ -53,7 +53,7 @@ export default function PoemsPage() {
           <ol>
             {poems.map((poem) => (
               <li key={poem.slug}>
-                <a data-transition-link href={`/poems/${poem.slug}`} lang={poem.language}>
+                <a data-transition-link data-room="sage" href={`/poems/${poem.slug}`} lang={poem.language}>
                   <span className="poem-list-title">{poem.title}</span>
                   <span className="poem-list-excerpt">{poem.excerpt}</span>
                 </a>
