@@ -10,6 +10,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
+    ...["experience", "work", "education", "about", "contact"].map((room) => ({
+      url: `${baseUrl}/${room}`,
+      changeFrequency: "monthly" as const,
+      priority: room === "work" ? 0.9 : 0.7,
+    })),
     {
       url: `${baseUrl}/poems`,
       changeFrequency: "monthly",

@@ -21,12 +21,12 @@ function CaseArchitecture({ kind }: { kind: "kv" | "collaboration" }) {
 export default function ProjectCasePage({ project }: { project: ProjectCase }) {
   const note = projectNotes[project.slug];
   return (
-    <main className="case-page" id="top">
+    <main className="case-page" id="top" tabIndex={-1}>
       <ScrollMotion /><a className="skip-link" href="#case-content">Skip to project</a><SiteHeader current="work" />
       <article id="case-content">
         <header className="case-hero section-shell">
           <div className="case-hero-copy" data-reveal>
-            <a href="/#work">All projects</a><p>Project / {project.number}</p><h1>{project.title}</h1><p>{project.deck}</p>
+            <a data-transition-link data-room="mineral" href="/work">All projects</a><p>Project / {project.number}</p><h1>{project.title}</h1><p>{project.deck}</p>
             <ul>{project.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
           </div>
           <div className="case-hero-visual" data-reveal><div className="visual-caption"><span>Architecture illustration</span><small>Based on documented project capabilities</small></div><CaseArchitecture kind={project.visual} /></div>
@@ -50,7 +50,12 @@ export default function ProjectCasePage({ project }: { project: ProjectCase }) {
           <p>04 / Verification</p><div><h2 id="testing-title">What is tested, and what is not claimed.</h2><ul>{project.testing.map((item) => <li key={item}>{item}</li>)}</ul>{note ? <aside><span>My note · Harsh</span><p>{note}</p></aside> : null}</div>
         </section>
 
-        <footer className="case-next section-shell"><p>Continue exploring</p><a href={project.visual === "kv" ? "/work/real-time-collaborative-workspace" : "/work/concurrent-cpp-key-value-store"}>{project.visual === "kv" ? "Real-Time Collaborative Workspace" : "Concurrent C++ Key-Value Store"}</a><a href="/">Portfolio home</a></footer>
+        <footer className="case-next section-shell">
+          <p>Project navigation</p>
+          <a className="case-parent-link" data-transition-link data-room="mineral" href="/work">All projects</a>
+          <a className="case-sibling-link" data-transition-link data-room="mineral" href={project.visual === "kv" ? "/work/real-time-collaborative-workspace" : "/work/concurrent-cpp-key-value-store"}><span>{project.visual === "kv" ? "Next project" : "Previous project"}</span>{project.visual === "kv" ? "Real-Time Collaborative Workspace" : "Concurrent C++ Key-Value Store"}</a>
+          <a className="case-entrance-link" data-transition-link data-room="entrance" href="/">Return to entrance</a>
+        </footer>
       </article>
     </main>
   );

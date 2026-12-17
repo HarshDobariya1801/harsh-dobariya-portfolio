@@ -19,8 +19,22 @@ async function loadDemo(page: Page, kind: "kv" | "collaborative") {
   return frame;
 }
 
-test("home and direct project routes load without runtime failures or overflow", async ({ page }) => {
-  for (const route of ["/", "/work/concurrent-cpp-key-value-store", "/work/real-time-collaborative-workspace", "/poems"]) {
+async function expectNavigationIdle(page: Page) {
+  await expect(page.locator("main")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-navigation-state", "idle");
+  await expect(page.locator(".route-transition")).toHaveCount(0);
+  const state = await page.evaluate(() => ({
+    bodyOverflow: getComputedStyle(document.body).overflow,
+    rootOverflow: getComputedStyle(document.documentElement).overflow,
+    leaving: document.documentElement.classList.contains("is-room-departing") || document.documentElement.classList.contains("is-route-leaving"),
+  }));
+  expect(state.bodyOverflow).not.toBe("hidden");
+  expect(state.rootOverflow).not.toBe("hidden");
+  expect(state.leaving).toBe(false);
+}
+
+test("all rooms and direct project routes load without runtime failures or overflow", async ({ page }) => {
+  for (const route of ["/", "/experience", "/work", "/education", "/poems", "/about", "/contact", "/work/concurrent-cpp-key-value-store", "/work/real-time-collaborative-workspace"]) {
     const signals = collectRuntimeSignals(page);
     await page.goto(route, { waitUntil: "networkidle" });
     await page.locator("main").evaluate((element) => element.scrollIntoView({ block: "end" }));
@@ -33,36 +47,29 @@ test("home and direct project routes load without runtime failures or overflow",
   }
 });
 
-test("the evidence-led homepage preserves content and order", async ({ page }) => {
+test("the entrance is one immersive scene with real room routes", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.getByRole("heading", { name: /I build reliable backend systems/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Three records of the work." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Making invoice updates reliable during a billing migration." })).toBeVisible();
-  await expect(page.getByText("15%", { exact: true })).toBeVisible();
-  await expect(page.getByText("2,000+", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Concurrent C\+\+ store/ })).toHaveAttribute("href", "/work/concurrent-cpp-key-value-store");
-  await expect(page.getByRole("link", { name: /Real-time collaboration/ })).toHaveAttribute("href", "/work/real-time-collaborative-workspace");
-
-  const order = await page.evaluate(() => ["intro", "experience", "work", "education", "about"].map((id) => document.getElementById(id)?.offsetTop ?? -1));
-  expect(order).toEqual([...order].sort((a, b) => a - b));
+  await expect(page.getByRole("heading", { name: "Harsh Dobariya" })).toBeVisible();
+  await expect(page.getByText("Software engineer.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Curious by nature.", { exact: true })).toBeVisible();
+  const rooms = page.getByRole("navigation", { name: "Living archive rooms" });
+  await expect(rooms.getByRole("link")).toHaveCount(6);
+  await expect(rooms.getByRole("link", { name: /Experience/ })).toHaveAttribute("href", "/experience");
+  await expect(rooms.getByRole("link", { name: /Systems Lab/ })).toHaveAttribute("href", "/work");
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(2);
 });
 
-test("hero architecture preview responds to its control", async ({ page }) => {
+test("living archive exposes keyboard-accessible spatial destinations", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  const preview = page.locator(".hero-preview");
-  await preview.getByRole("button", { name: "Run edit flow" }).click();
-  await expect(preview.locator(".hero-sync-flow span").last()).toHaveClass(/is-active/);
-  await expect(preview.locator("[aria-live='polite']")).toContainText("Client B");
+  const archive = page.getByRole("navigation", { name: "Living archive rooms" });
+  await archive.getByRole("link", { name: /Systems Lab/ }).focus();
+  await expect(archive.getByRole("link", { name: /Systems Lab/ })).toHaveClass(/is-active/);
 });
 
-test("desktop hero keeps both actions and the full demo in the opening viewport", async ({ page }, testInfo) => {
+test("desktop entrance keeps identity and sculpture in the opening viewport", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The laptop composition is desktop-specific.");
   await page.goto("/", { waitUntil: "networkidle" });
-  const selectors = [
-    page.getByRole("link", { name: "View work" }),
-    page.getByRole("link", { name: "Resume", exact: true }).first(),
-    page.locator(".hero-preview"),
-  ];
+  const selectors = [page.getByRole("heading", { name: "Harsh Dobariya" }), page.locator(".archive-stage"), page.getByRole("navigation", { name: "Living archive rooms" })];
   for (const element of selectors) {
     await expect(element).toBeInViewport();
     const bounds = await element.boundingBox();
@@ -71,15 +78,124 @@ test("desktop hero keeps both actions and the full demo in the opening viewport"
   }
 });
 
-test("experience details are keyboard accessible and content remains specific", async ({ page }) => {
-  await page.goto("/#experience", { waitUntil: "networkidle" });
-  const details = page.locator("#ninja-work details");
-  const summary = details.locator("summary");
-  await summary.focus();
-  await summary.press("Enter");
-  await expect(details).toHaveAttribute("open", "");
-  await expect(details.getByText(/transactional database updates/i)).toBeVisible();
+test("experience selector is keyboard accessible and content remains specific", async ({ page }) => {
+  await page.goto("/experience", { waitUntil: "networkidle" });
+  const community = page.getByRole("tab", { name: /Community Dreams/ });
+  const ninja = page.getByRole("tab", { name: /Ninja Technolabs/ });
+  await community.focus();
+  await expect(community).toHaveAttribute("aria-selected", "true");
+  await community.press("ArrowRight");
+  await expect(ninja).toHaveAttribute("aria-selected", "true");
+  await ninja.click();
+  await expect(page.getByText(/transactional updates/i).first()).toBeVisible();
   await expect(page.getByText(/Measurement notes are not included/i)).toBeVisible();
+});
+
+test("legacy homepage hashes continue to resolve to real rooms", async ({ page }) => {
+  await page.goto("/#education", { waitUntil: "networkidle" });
+  await expect(page).toHaveURL(/\/education$/);
+  await expect(page.getByRole("heading", { name: "From Gujarat to Arizona." })).toBeVisible();
+});
+
+test("room navigation supports direct movement and browser history", async ({ page }, testInfo) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("navigation", { name: "Living archive rooms" }).getByRole("link", { name: /Experience/ }).click();
+  await expect(page).toHaveURL(/\/experience$/);
+  if (testInfo.project.name === "desktop") {
+    await page.getByRole("navigation", { name: "Room navigator" }).getByRole("link", { name: "Education" }).click();
+  } else {
+    await page.locator("[data-mobile-nav] summary").click();
+    await page.getByRole("navigation", { name: "Mobile exhibition rooms" }).getByRole("link", { name: "Education" }).click();
+  }
+  await expect(page).toHaveURL(/\/education$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/experience$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expectNavigationIdle(page);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/experience$/);
+  await expect(page.getByRole("heading", { name: "Engineering in practice." })).toBeVisible();
+  await expectNavigationIdle(page);
+});
+
+test("reduced motion skips the scene transition without blocking navigation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator(".route-transition")).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Living archive rooms" }).getByRole("link", { name: /About/ }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expectNavigationIdle(page);
+});
+
+test("history and parent navigation cannot leave an opaque transition behind", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One full browser-history matrix is sufficient.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const signals = collectRuntimeSignals(page);
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("navigation", { name: "Living archive rooms" }).getByRole("link", { name: /Experience/ }).click();
+  await expect(page.getByRole("heading", { name: "Engineering in practice." })).toBeVisible();
+  await expectNavigationIdle(page);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Harsh Dobariya" })).toBeVisible();
+  await expectNavigationIdle(page);
+  await page.goForward();
+  await expect(page.getByRole("heading", { name: "Engineering in practice." })).toBeVisible();
+  await expectNavigationIdle(page);
+
+  await page.goto("/work", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Enter this project" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Concurrent C++ Key-Value Store" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Built to be understood." })).toBeVisible();
+  await expectNavigationIdle(page);
+
+  await page.goto("/poems", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Read the featured poem" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "उस पते पर कोई नहीं था" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Words left unsaid." })).toBeVisible();
+  await expectNavigationIdle(page);
+
+  expect(signals.consoleErrors).toEqual([]);
+  expect(signals.pageErrors).toEqual([]);
+});
+
+test("room navigator, entrance link, refresh, and interrupted navigation remain usable", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One navigation stress pass is sufficient.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/experience", { waitUntil: "networkidle" });
+  await expect(page.getByRole("link", { name: "Return to entrance" }).first()).toHaveAttribute("href", "/");
+  await page.getByRole("navigation", { name: "Room navigator" }).getByRole("link", { name: "Systems Lab" }).click();
+  await expect(page.getByRole("heading", { name: "Built to be understood." })).toBeVisible();
+  await expectNavigationIdle(page);
+  await page.goBack();
+  await page.goForward();
+  await expect(page.getByRole("heading", { name: "Built to be understood." })).toBeVisible();
+  await expectNavigationIdle(page);
+  await page.reload({ waitUntil: "networkidle" });
+  await expectNavigationIdle(page);
+  await page.getByRole("link", { name: "Return to entrance" }).first().click();
+  await expect(page.getByRole("heading", { name: "Harsh Dobariya" })).toBeVisible();
+  await expectNavigationIdle(page);
+});
+
+test("project parent links use deterministic destinations", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One parent-navigation pass is sufficient.");
+  await page.goto("/work/concurrent-cpp-key-value-store", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "All projects" }).first().click();
+  await expect(page).toHaveURL(/\/work$/);
+  await expect(page.getByRole("heading", { name: "Built to be understood." })).toBeVisible();
+  await expectNavigationIdle(page);
+});
+
+test("education selector preserves both academic records", async ({ page }) => {
+  await page.goto("/education", { waitUntil: "networkidle" });
+  await expect(page.getByText("3.5 / 4.0", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: /Gujarat Technological University/ }).click();
+  await expect(page.getByText("8.00 / 10", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Ranked first in college/)).toBeVisible();
 });
 
 test("project guide connects reviewed questions to architecture steps", async ({ page }) => {
@@ -152,15 +268,15 @@ test("mobile menu opens and closes with Escape", async ({ page }, testInfo) => {
   const summary = menu.locator("summary");
   await summary.click();
   await expect(menu).toHaveAttribute("open", "");
-  await expect(menu.getByRole("link", { name: "Home" })).toBeFocused();
+  await expect(menu.getByRole("link", { name: "Entrance" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).not.toHaveAttribute("open", "");
   await expect(summary).toBeFocused();
 });
 
-test("home, project, and poetry pages have no detectable WCAG A or AA violations", async ({ page }, testInfo) => {
+test("rooms, project, and poetry pages have no detectable WCAG A or AA violations", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "One accessibility pass per route is sufficient.");
-  for (const route of ["/", "/work/concurrent-cpp-key-value-store", "/work/real-time-collaborative-workspace", "/poems"]) {
+  for (const route of ["/", "/experience", "/work", "/education", "/about", "/contact", "/work/concurrent-cpp-key-value-store", "/work/real-time-collaborative-workspace", "/poems"]) {
     await page.goto(route, { waitUntil: "networkidle" });
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(results.violations, `${route} accessibility violations`).toEqual([]);

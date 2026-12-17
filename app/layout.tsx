@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import DeferredStyles from "./DeferredStyles";
+import SiteRuntime from "./SiteRuntime";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -79,7 +79,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <noscript>
           {/* No-JavaScript fallback for the below-fold interactive demo styles. */}
@@ -88,7 +88,7 @@ export default function RootLayout({
         </noscript>
       </head>
       <body>
-        <DeferredStyles />
+        <SiteRuntime />
         {children}
         <script
           type="application/ld+json"

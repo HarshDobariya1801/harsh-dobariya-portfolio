@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PoemsHeader from "./PoemsHeader";
+import RoomFooter from "../RoomFooter";
 import { featuredPoem, poems } from "./poems-data";
 
 export const metadata: Metadata = {
@@ -14,14 +15,14 @@ export const metadata: Metadata = {
       url: "https://harshdobariya.com/poems/poems-cover-1600.webp",
       width: 1600,
       height: 900,
-      alt: "A rain-darkened stone lane leading to a closed wooden door at dusk",
+      alt: "A solitary tree on a coastal hillside beneath sunlit clouds",
     }],
   },
 };
 
 export default function PoemsPage() {
   return (
-    <main className="poems-index" id="top">
+    <main className="poems-index" id="top" tabIndex={-1}>
       <a className="skip-link" href="#poems-content">Skip to poems</a>
       <PoemsHeader />
 
@@ -29,9 +30,9 @@ export default function PoemsPage() {
         <section className="poems-cover" aria-labelledby="poems-title">
           <div className="poems-cover-copy section-shell">
             <p className="poems-eyebrow">A bilingual collection</p>
-            <h1 id="poems-title">Poems</h1>
+            <h1 id="poems-title">Words left unsaid.</h1>
             <p>On love, distance, and looking within.</p>
-            <a href={`/poems/${featuredPoem.slug}`}>Read the featured poem</a>
+            <a data-transition-link data-room="sage" href={`/poems/${featuredPoem.slug}`}>Read the featured poem</a>
           </div>
           <picture>
             <source media="(max-width: 600px)" srcSet="/poems/poems-cover-720.webp" />
@@ -39,7 +40,7 @@ export default function PoemsPage() {
               src="/poems/poems-cover-1600.webp"
               width="1600"
               height="900"
-              alt="A narrow rain-darkened stone lane at dusk, ending at a closed wooden door beneath an amber streetlight"
+              alt="A solitary tree on a coastal hillside overlooking the ocean beneath sunlit clouds"
               fetchPriority="high"
             />
           </picture>
@@ -53,7 +54,7 @@ export default function PoemsPage() {
           <ol>
             {poems.map((poem) => (
               <li key={poem.slug}>
-                <a href={`/poems/${poem.slug}`} lang={poem.language}>
+                <a data-transition-link data-room="sage" href={`/poems/${poem.slug}`} lang={poem.language}>
                   <span className="poem-list-title">{poem.title}</span>
                   <span className="poem-list-excerpt">{poem.excerpt}</span>
                 </a>
@@ -61,6 +62,7 @@ export default function PoemsPage() {
             ))}
           </ol>
         </section>
+        <div className="section-shell"><RoomFooter current="poems" /></div>
       </div>
     </main>
   );

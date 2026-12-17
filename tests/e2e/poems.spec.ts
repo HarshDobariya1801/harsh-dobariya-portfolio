@@ -54,14 +54,14 @@ test("poetry layout remains composed at 375px", async ({ page }, testInfo) => {
   expect(currentSource).toContain("poems-cover-720.webp");
 });
 
-test("homepage exposes Poems in desktop and mobile navigation", async ({ page }, testInfo) => {
+test("homepage exposes Poetry in spatial and mobile navigation", async ({ page }, testInfo) => {
   await page.goto("/", { waitUntil: "networkidle" });
 
   if (testInfo.project.name !== "desktop") {
     await page.locator("[data-mobile-nav] summary").click();
-    await expect(page.locator("[data-mobile-nav]").getByRole("link", { name: "Poems" })).toHaveAttribute("href", "/poems");
+    await expect(page.locator("[data-mobile-nav]").getByRole("link", { name: "Poetry" })).toHaveAttribute("href", "/poems");
   } else {
-    await expect(page.locator(".desktop-nav").getByRole("link", { name: "Poems" })).toHaveAttribute("href", "/poems");
+    await expect(page.getByRole("navigation", { name: "Living archive rooms" }).getByRole("link", { name: /Poetry/ })).toHaveAttribute("href", "/poems");
   }
 });
 
@@ -69,7 +69,7 @@ test("poem links navigate through real browser requests", async ({ page }, testI
   test.skip(testInfo.project.name !== "desktop", "One click-through regression is sufficient.");
   await page.goto("/", { waitUntil: "networkidle" });
 
-  await page.locator(".desktop-nav").getByRole("link", { name: "Poems" }).click();
+  await page.getByRole("navigation", { name: "Living archive rooms" }).getByRole("link", { name: /Poetry/ }).click();
   await expect(page).toHaveURL(/\/poems$/);
 
   await page.locator(".poems-contents").getByRole("link", { name: /The Illusion of Two/ }).click();
@@ -78,6 +78,23 @@ test("poem links navigate through real browser requests", async ({ page }, testI
 
   await page.getByRole("link", { name: "All poems" }).click();
   await expect(page).toHaveURL(/\/poems$/);
+});
+
+test("poem reading navigation follows the collection order without loops", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One sequence pass is sufficient.");
+  await page.goto("/poems/just-you", { waitUntil: "networkidle" });
+  await expect(page.getByRole("link", { name: "The Illusion of Two" })).toHaveAttribute("href", "/poems/the-illusion-of-two");
+  await expect(page.getByRole("link", { name: "तुमको देखूँ तो" })).toHaveAttribute("href", "/poems/tumko-dekhun-to");
+  await page.getByRole("link", { name: "तुमको देखूँ तो" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "तुमको देखूँ तो" })).toBeVisible();
+  await page.getByRole("link", { name: "JUST YOU" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "JUST YOU" })).toBeVisible();
+
+  await page.goto("/poems/the-illusion-of-two", { waitUntil: "networkidle" });
+  await expect(page.getByText("Previous poem", { exact: true })).toHaveCount(0);
+  await page.goto("/poems/prem-jahan-ant-hi-aarambh-hai", { waitUntil: "networkidle" });
+  await expect(page.getByText("Next poem", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to all poems." })).toHaveAttribute("href", "/poems");
 });
 
 test("all poem URLs load directly", async ({ request }, testInfo) => {

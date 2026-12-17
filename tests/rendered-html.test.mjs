@@ -13,44 +13,54 @@ async function render(pathname = "/") {
   }, { waitUntil() {}, passThroughOnException() {} });
 }
 
-test("server-renders the evidence-led portfolio in the requested order", async () => {
+test("server-renders the immersive entrance and independent exhibition rooms", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   const html = await response.text();
 
   assert.match(html, /<title>Harsh Dobariya \| Software Engineer<\/title>/i);
-  assert.match(html, /I build reliable/);
-  assert.match(html, /backend systems/);
-  assert.match(html, /I(?:'|&apos;)ve modernized a production billing workflow/i);
-  assert.match(html, /Real-Time Collaborative Workspace/);
-  assert.match(html, /Concurrent C\+\+ Key-Value Store/);
-  assert.match(html, /Making invoice updates reliable during a billing migration/);
-  assert.match(html, /Reported figures preserved from the existing portfolio/);
-  assert.match(html, /15%/);
-  assert.match(html, /2,000\+/);
-  assert.match(html, /Community Dreams Foundation/);
-  assert.match(html, /BrainyBeam Technologies/);
-  assert.match(html, /Arizona State University/);
-  assert.match(html, /Gujarat Technological University/);
-  assert.match(html, /3\.5 \/ 4\.0/);
-  assert.match(html, /8\.00 \/ 10/);
-  assert.match(html, /Seattle, Washington/);
-  assert.match(html, /href="\/poems"/);
-  assert.match(html, /href="\/work\/concurrent-cpp-key-value-store"/);
-  assert.match(html, /href="\/work\/real-time-collaborative-workspace"/);
-  assert.match(html, /Harsh_Dobariya_Resume\.pdf/);
-  assert.match(html, /harsh-dobariya-962238183/);
-  assert.match(html, /HarshDobariya1801/);
+  assert.match(html, /Software engineer\./);
+  assert.match(html, /Curious by nature\./);
+  assert.match(html, /Living archive rooms/);
+  for (const route of ["experience", "work", "education", "poems", "about", "contact"]) assert.match(html, new RegExp(`href="/${route}"`));
 
-  const hero = html.indexOf('class="hero section-shell"');
-  const evidence = html.indexOf('class="evidence-strip');
-  const experience = html.indexOf('id="experience"');
-  const projects = html.indexOf('id="work"');
-  const education = html.indexOf('id="education"');
-  const about = html.indexOf('id="about"');
-  assert.ok(hero > -1 && hero < evidence && evidence < experience && experience < projects && projects < education && education < about);
+  const experienceResponse = await render("/experience");
+  assert.equal(experienceResponse.status, 200);
+  const experienceHtml = await experienceResponse.text();
+  assert.match(experienceHtml, /Engineering in practice/);
+  assert.match(experienceHtml, /Community Dreams/);
+  assert.match(experienceHtml, /BrainyBeam/);
+  assert.match(experienceHtml, /Volunteer and project operations needed clearer/);
+  assert.match(experienceHtml, /Reported figures preserved from the existing portfolio/);
+  assert.match(experienceHtml, /3\+/);
+  assert.match(experienceHtml, /10\+/);
 
-  const visibleText = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
+  const workHtml = await (await render("/work")).text();
+  assert.match(workHtml, /Built to be understood/);
+  assert.match(workHtml, /Real-Time Collaborative Workspace/);
+  assert.match(workHtml, /Concurrent C\+\+ Key-Value Store/);
+  assert.match(workHtml, /href="\/work\/concurrent-cpp-key-value-store"/);
+  assert.match(workHtml, /href="\/work\/real-time-collaborative-workspace"/);
+
+  const educationHtml = await (await render("/education")).text();
+  assert.match(educationHtml, /From Gujarat to Arizona/);
+  assert.match(educationHtml, /Arizona State University/);
+  assert.match(educationHtml, /Gujarat Technological University/);
+  assert.match(educationHtml, /3\.5 \/ 4\.0/);
+
+  const aboutHtml = await (await render("/about")).text();
+  assert.match(aboutHtml, /Beyond the code/);
+  assert.match(aboutHtml, /philosophy and spiritual inquiry/i);
+  assert.match(aboutHtml, /Ask the portfolio/);
+
+  const contactHtml = await (await render("/contact")).text();
+  assert.match(contactHtml, /Let&#x27;s build something/);
+  assert.match(contactHtml, /dobariyaharsh10@gmail\.com/);
+  assert.match(contactHtml, /harsh-dobariya-962238183/);
+  assert.match(contactHtml, /HarshDobariya1801/);
+  assert.match(contactHtml, /Harsh_Dobariya_Resume\.pdf/);
+
+  const visibleText = [html, experienceHtml, workHtml, educationHtml, aboutHtml, contactHtml].join(" ").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(visibleText, /\blorem ipsum\b|AgentTime|AI Resume Analyzer|multi-node capability|benchmark result/i);
 });
 
@@ -84,6 +94,10 @@ test("sitemap includes project and poetry routes", async () => {
   assert.match(sitemap, /\/work\/concurrent-cpp-key-value-store/);
   assert.match(sitemap, /\/work\/real-time-collaborative-workspace/);
   assert.match(sitemap, /\/poems/);
+  assert.match(sitemap, /"experience"/);
+  assert.match(sitemap, /"education"/);
+  assert.match(sitemap, /"about"/);
+  assert.match(sitemap, /"contact"/);
 });
 
 test("server-renders the poetry index and individual reading pages unchanged", async () => {
@@ -91,6 +105,7 @@ test("server-renders the poetry index and individual reading pages unchanged", a
   assert.equal(indexResponse.status, 200);
   const indexHtml = await indexResponse.text();
   assert.match(indexHtml, /On love, distance, and looking within/);
+  assert.match(indexHtml, /Words left unsaid/);
   assert.match(indexHtml, /poems-cover-1600\.webp/);
   assert.match(indexHtml, /poems-cover-720\.webp/);
   assert.equal((indexHtml.match(/class="poem-list-title"/g) ?? []).length, 10);
