@@ -15,10 +15,21 @@ const siteRuntime = `
     return;
   }
 
-  root.classList.add("route-arrived");
-  window.setTimeout(() => root.classList.remove("route-arrived"), 700);
+  let navigationFailsafe = 0;
+  const resetNavigationState = () => {
+    window.clearTimeout(navigationFailsafe);
+    root.classList.remove("is-route-leaving", "is-room-departing", "route-arrived");
+    delete root.dataset.transitionRoom;
+    root.dataset.navigationState = "idle";
+    root.style.removeProperty("overflow");
+    document.body?.style.removeProperty("overflow");
+  };
 
-  let transitionTimer = 0;
+  resetNavigationState();
+  window.addEventListener("pageshow", resetNavigationState);
+  window.addEventListener("popstate", resetNavigationState);
+  window.addEventListener("pagehide", resetNavigationState);
+
   document.addEventListener("click", (event) => {
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -36,14 +47,15 @@ const siteRuntime = `
       !(link instanceof HTMLAnchorElement) ||
       link.target === "_blank" ||
       link.origin !== window.location.origin ||
-      link.pathname === window.location.pathname
+      (link.pathname === window.location.pathname && link.search === window.location.search)
     ) return;
 
-    event.preventDefault();
+    resetNavigationState();
     root.dataset.transitionRoom = link.dataset.room || "entrance";
-    root.classList.add("is-route-leaving");
-    window.clearTimeout(transitionTimer);
-    transitionTimer = window.setTimeout(() => window.location.assign(link.href), 520);
+    root.dataset.navigationState = "departing";
+    root.classList.add("is-room-departing");
+    try { window.sessionStorage.setItem("archive:focus-path", link.pathname); } catch {}
+    navigationFailsafe = window.setTimeout(resetNavigationState, 650);
   });
 
   const activateArchiveLink = (event) => {
@@ -52,9 +64,25 @@ const siteRuntime = `
     if (!(link instanceof HTMLAnchorElement)) return;
     link.closest(".archive-navigation")?.querySelectorAll("a.is-active").forEach((item) => item.classList.remove("is-active"));
     link.classList.add("is-active");
+    root.dataset.activeArchiveRoom = link.dataset.archiveRoom || "contact";
   };
   document.addEventListener("focusin", activateArchiveLink);
   document.addEventListener("pointerover", activateArchiveLink, { passive: true });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    let focusPath = "";
+    try {
+      focusPath = window.sessionStorage.getItem("archive:focus-path") || "";
+      window.sessionStorage.removeItem("archive:focus-path");
+    } catch {}
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (focusPath !== window.location.pathname || navigation?.type === "back_forward") return;
+    const main = document.querySelector("main");
+    if (main instanceof HTMLElement) {
+      main.tabIndex = -1;
+      main.focus({ preventScroll: true });
+    }
+  }, { once: true });
 
   document.addEventListener("toggle", (event) => {
     const menu = event.target;
@@ -118,10 +146,5 @@ const siteRuntime = `
 `;
 
 export default function SiteRuntime() {
-  return (
-    <>
-      <div className="route-transition" aria-hidden="true"><i /><span /><b /></div>
-      <script dangerouslySetInnerHTML={{ __html: siteRuntime }} />
-    </>
-  );
+  return <script dangerouslySetInnerHTML={{ __html: siteRuntime }} />;
 }

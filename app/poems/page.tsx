@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PoemsHeader from "./PoemsHeader";
+import RoomFooter from "../RoomFooter";
 import { featuredPoem, poems } from "./poems-data";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function PoemsPage() {
   return (
-    <main className="poems-index" id="top">
+    <main className="poems-index" id="top" tabIndex={-1}>
       <a className="skip-link" href="#poems-content">Skip to poems</a>
       <PoemsHeader />
 
@@ -29,7 +30,7 @@ export default function PoemsPage() {
         <section className="poems-cover" aria-labelledby="poems-title">
           <div className="poems-cover-copy section-shell">
             <p className="poems-eyebrow">A bilingual collection</p>
-            <h1 id="poems-title">Poems</h1>
+            <h1 id="poems-title">Words left unsaid.</h1>
             <p>On love, distance, and looking within.</p>
             <a data-transition-link data-room="sage" href={`/poems/${featuredPoem.slug}`}>Read the featured poem</a>
           </div>
@@ -61,6 +62,7 @@ export default function PoemsPage() {
             ))}
           </ol>
         </section>
+        <div className="section-shell"><RoomFooter current="poems" /></div>
       </div>
     </main>
   );

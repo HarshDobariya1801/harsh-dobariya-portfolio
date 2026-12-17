@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
 
 const rooms = [
-  { href: "/experience", label: "Experience", note: "Professional work", x: 17, y: 28, tone: "forest" },
-  { href: "/work", label: "Systems Lab", note: "Engineering projects", x: 70, y: 17, tone: "mineral" },
-  { href: "/education", label: "Education", note: "Academic journey", x: 82, y: 52, tone: "copper" },
-  { href: "/poems", label: "Poetry", note: "Creative writing", x: 63, y: 80, tone: "sage" },
-  { href: "/about", label: "About", note: "Personal identity", x: 23, y: 75, tone: "earth" },
-  { href: "/contact", label: "Contact", note: "Connections", x: 44, y: 49, tone: "copper" },
+  { id: "experience", href: "/experience", label: "Experience", note: "Professional work", preview: "Systems shaped by real constraints.", x: 17, y: 28, tone: "forest" },
+  { id: "work", href: "/work", label: "Systems Lab", note: "Engineering projects", preview: "Decisions made visible.", x: 70, y: 17, tone: "mineral" },
+  { id: "education", href: "/education", label: "Education", note: "Academic journey", preview: "A route from Gujarat to Arizona.", x: 82, y: 52, tone: "copper" },
+  { id: "poems", href: "/poems", label: "Poetry", note: "Creative writing", preview: "A bilingual collection of ten poems.", x: 63, y: 80, tone: "sage" },
+  { id: "about", href: "/about", label: "About", note: "Personal identity", preview: "The person beyond the code.", x: 23, y: 75, tone: "earth" },
+  { id: "contact", href: "/contact", label: "Contact", note: "Connections", preview: "Start a thoughtful conversation.", x: 44, y: 49, tone: "copper" },
 ] as const;
 
 export default function LivingArchive() {
@@ -28,12 +28,12 @@ export default function LivingArchive() {
           <path d="M624 23C566 157 635 246 777 295"/>
         </g>
         <g className="ribbon-body" filter="url(#ribbon-shadow)">
-          <path d="M150 310L360 153L487 254L303 416Z" fill="url(#ribbon-main)"/>
-          <path d="M360 153L681 231L487 254Z" fill="#e6e0d5"/>
-          <path d="M303 416L487 254L635 392L457 536Z" fill="url(#ribbon-dark)"/>
-          <path d="M487 254L681 231L758 350L635 392Z" fill="url(#ribbon-copper)"/>
-          <path d="M457 536L635 392L718 506L556 613Z" fill="#b9bdad"/>
-          <path d="M303 416L457 536L556 613L379 566Z" fill="#f0eadd"/>
+          <path className="archive-surface surface-experience" d="M150 310L360 153L487 254L303 416Z" fill="url(#ribbon-main)"/>
+          <path className="archive-surface surface-work" d="M360 153L681 231L487 254Z" fill="#e6e0d5"/>
+          <path className="archive-surface surface-contact" d="M303 416L487 254L635 392L457 536Z" fill="url(#ribbon-dark)"/>
+          <path className="archive-surface surface-education" d="M487 254L681 231L758 350L635 392Z" fill="url(#ribbon-copper)"/>
+          <path className="archive-surface surface-poems" d="M457 536L635 392L718 506L556 613Z" fill="#b9bdad"/>
+          <path className="archive-surface surface-about" d="M303 416L457 536L556 613L379 566Z" fill="#f0eadd"/>
         </g>
         <g className="ribbon-seams" fill="none" stroke="#18362f" strokeWidth="1.3" strokeOpacity=".58">
           <path d="M150 310L360 153L681 231L758 350L718 506L556 613L379 566L303 416Z"/>
@@ -50,6 +50,7 @@ export default function LivingArchive() {
           <a
             data-transition-link
             data-room={room.tone}
+            data-archive-room={room.id}
             href={room.href}
             key={room.href}
             className={room.label === "Contact" ? "is-active" : undefined}
@@ -60,6 +61,9 @@ export default function LivingArchive() {
           </a>
         ))}
       </nav>
+      <div className="archive-preview" aria-live="polite">
+        {rooms.map((room) => <p data-preview-room={room.id} key={room.id}><span>{room.label}</span>{room.preview}</p>)}
+      </div>
       <div className="archive-coordinate" aria-hidden="true"><span>Logic</span><i /><span>Imagination</span></div>
     </div>
   );

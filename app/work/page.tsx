@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import RoomArchitecture from "../RoomArchitecture";
+import RoomFooter from "../RoomFooter";
 import RoomIntro from "../RoomIntro";
 import ScrollMotion from "../ScrollMotion";
 import SiteHeader from "../SiteHeader";
@@ -9,10 +10,10 @@ export const metadata: Metadata = { title: "Systems Lab | Harsh Dobariya", alter
 
 export default function WorkPage() {
   return (
-    <main className="room-page systems-room" id="top">
+    <main className="room-page systems-room" id="top" tabIndex={-1}>
       <ScrollMotion /><a className="skip-link" href="#room-content">Skip to systems lab</a><SiteHeader current="work" />
       <div className="room-shell" id="room-content">
-        <RoomIntro eyebrow="Systems Lab" title="Inspect the behavior, not just the technology list." intro="Two engineering exhibits organized around their hardest boundaries: concurrent state and live distributed collaboration." />
+        <RoomIntro eyebrow="Systems Lab" title="Built to be understood." intro="Two engineering exhibits organized around their hardest boundaries: concurrent state and live distributed collaboration." room="mineral" />
         <div className="systems-exhibition">
           {projects.map((project, index) => (
             <article className="system-exhibit" key={project.id} data-reveal>
@@ -31,6 +32,7 @@ export default function WorkPage() {
             </article>
           ))}
         </div>
+        <RoomFooter current="work" />
       </div>
     </main>
   );

@@ -3,7 +3,7 @@ import SiteHeader from "./SiteHeader";
 
 export default function Home() {
   return (
-    <main className="entrance-room" id="top">
+    <main className="entrance-room" id="top" tabIndex={-1}>
       <a className="skip-link" href="#entrance-content">Skip to entrance</a>
       <SiteHeader current="entrance" />
       <section className="entrance-scene" id="entrance-content" aria-labelledby="entrance-title">

@@ -80,6 +80,23 @@ test("poem links navigate through real browser requests", async ({ page }, testI
   await expect(page).toHaveURL(/\/poems$/);
 });
 
+test("poem reading navigation follows the collection order without loops", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One sequence pass is sufficient.");
+  await page.goto("/poems/just-you", { waitUntil: "networkidle" });
+  await expect(page.getByRole("link", { name: "The Illusion of Two" })).toHaveAttribute("href", "/poems/the-illusion-of-two");
+  await expect(page.getByRole("link", { name: "तुमको देखूँ तो" })).toHaveAttribute("href", "/poems/tumko-dekhun-to");
+  await page.getByRole("link", { name: "तुमको देखूँ तो" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "तुमको देखूँ तो" })).toBeVisible();
+  await page.getByRole("link", { name: "JUST YOU" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "JUST YOU" })).toBeVisible();
+
+  await page.goto("/poems/the-illusion-of-two", { waitUntil: "networkidle" });
+  await expect(page.getByText("Previous poem", { exact: true })).toHaveCount(0);
+  await page.goto("/poems/prem-jahan-ant-hi-aarambh-hai", { waitUntil: "networkidle" });
+  await expect(page.getByText("Next poem", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to all poems." })).toHaveAttribute("href", "/poems");
+});
+
 test("all poem URLs load directly", async ({ request }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "One route sweep is sufficient.");
 

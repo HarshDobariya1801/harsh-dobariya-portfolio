@@ -27,7 +27,7 @@ const narratives: Record<string, { problem: string; contribution: string; archit
 };
 
 export default function ExperienceExhibition() {
-  const [selected, setSelected] = useState(1);
+  const [selected, setSelected] = useState(0);
   const item = experience[selected];
   const narrative = narratives[item.id];
 

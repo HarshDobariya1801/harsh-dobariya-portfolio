@@ -27,30 +27,34 @@ test("server-renders the immersive entrance and independent exhibition rooms", a
   const experienceResponse = await render("/experience");
   assert.equal(experienceResponse.status, 200);
   const experienceHtml = await experienceResponse.text();
-  assert.match(experienceHtml, /Systems become real when people depend on them/);
+  assert.match(experienceHtml, /Engineering in practice/);
   assert.match(experienceHtml, /Community Dreams/);
   assert.match(experienceHtml, /BrainyBeam/);
-  assert.match(experienceHtml, /A fragmented legacy billing workflow/);
+  assert.match(experienceHtml, /Volunteer and project operations needed clearer/);
   assert.match(experienceHtml, /Reported figures preserved from the existing portfolio/);
-  assert.match(experienceHtml, /15%/);
-  assert.match(experienceHtml, /2,000\+/);
+  assert.match(experienceHtml, /3\+/);
+  assert.match(experienceHtml, /10\+/);
 
   const workHtml = await (await render("/work")).text();
+  assert.match(workHtml, /Built to be understood/);
   assert.match(workHtml, /Real-Time Collaborative Workspace/);
   assert.match(workHtml, /Concurrent C\+\+ Key-Value Store/);
   assert.match(workHtml, /href="\/work\/concurrent-cpp-key-value-store"/);
   assert.match(workHtml, /href="\/work\/real-time-collaborative-workspace"/);
 
   const educationHtml = await (await render("/education")).text();
+  assert.match(educationHtml, /From Gujarat to Arizona/);
   assert.match(educationHtml, /Arizona State University/);
   assert.match(educationHtml, /Gujarat Technological University/);
   assert.match(educationHtml, /3\.5 \/ 4\.0/);
 
   const aboutHtml = await (await render("/about")).text();
+  assert.match(aboutHtml, /Beyond the code/);
   assert.match(aboutHtml, /philosophy and spiritual inquiry/i);
   assert.match(aboutHtml, /Ask the portfolio/);
 
   const contactHtml = await (await render("/contact")).text();
+  assert.match(contactHtml, /Let&#x27;s build something/);
   assert.match(contactHtml, /dobariyaharsh10@gmail\.com/);
   assert.match(contactHtml, /harsh-dobariya-962238183/);
   assert.match(contactHtml, /HarshDobariya1801/);
@@ -101,6 +105,7 @@ test("server-renders the poetry index and individual reading pages unchanged", a
   assert.equal(indexResponse.status, 200);
   const indexHtml = await indexResponse.text();
   assert.match(indexHtml, /On love, distance, and looking within/);
+  assert.match(indexHtml, /Words left unsaid/);
   assert.match(indexHtml, /poems-cover-1600\.webp/);
   assert.match(indexHtml, /poems-cover-720\.webp/);
   assert.equal((indexHtml.match(/class="poem-list-title"/g) ?? []).length, 10);
